@@ -2,7 +2,8 @@
  * The operation timeout stops a real, effectively endless engine call.
  *
  * No mock: `simplify` of a 40-term polynomial to the 6th power runs for more
- * than 90 s on the real MathTS engine (measured). The bound must stop it.
+ * than 90 s on the real MathTS engine, and its `derivative` for more than 60 s
+ * (both measured). The bound must stop each one.
  */
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 
@@ -26,6 +27,21 @@ describe('the timeout on the real engine', () => {
     let error: unknown;
     try {
       await h.handleSimplify({ expression: `${big}^6` });
+    } catch (e) {
+      error = e;
+    }
+    expect((error as Error | undefined)?.name).toBe('TimeoutError');
+    expect(performance.now() - t).toBeLessThan(10000);
+  }, 20000);
+
+  // The derivative of the same expansion simplifies its result and runs for
+  // more than 60 s on the real engine (measured), so only the bound ends it.
+  it('derivative: a derivative whose simplification does not end in practice', async () => {
+    const big = '(' + Array.from({ length: 40 }, (_, i) => `x^${i}`).join(' + ') + ')';
+    const t = performance.now();
+    let error: unknown;
+    try {
+      await h.handleDerivative({ expression: `${big}^6`, variable: 'x' });
     } catch (e) {
       error = e;
     }

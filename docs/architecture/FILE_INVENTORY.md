@@ -71,7 +71,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/security/dos.test.ts` | (root) | tests | test | 490 |
 | `test/security/fuzzing.test.ts` | (root) | tests | test | 442 |
 | `test/security/injection.test.ts` | (root) | tests | test | 472 |
-| `test/unit/engine-timeout-real.test.ts` | (root) | tests | test | 35 |
+| `test/unit/engine-timeout-real.test.ts` | (root) | tests | test | 51 |
 | `test/unit/engine-timeout.test.ts` | (root) | tests | test | 106 |
 | `test/unit/errors.test.ts` | (root) | tests | test | 329 |
 | `test/unit/expression-cache.test.ts` | (root) | tests | test | 630 |
