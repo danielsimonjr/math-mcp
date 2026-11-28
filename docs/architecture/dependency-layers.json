@@ -518,9 +518,13 @@
         "internalDependencies": [],
         "workspaceDependencies": [],
         "exports": [
+          "parseOperationTimeout",
           "DEFAULT_OPERATION_TIMEOUT",
           "PERF_TRACKING_ENABLED",
           "PERF_LOGGING_ENABLED"
+        ],
+        "functions": [
+          "parseOperationTimeout"
         ],
         "constants": [
           "DEFAULT_OPERATION_TIMEOUT",

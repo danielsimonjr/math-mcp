@@ -182,7 +182,7 @@ Env vars actually read from `process.env` in `src/` (verified by grep):
 - `NODE_ENV` - affects the default log level (`src/shared/logger.ts`)
 - `ENABLE_PERF_LOGGING` - `true` enables per-call perf logging (`src/shared/constants.ts`, `src/index.ts`)
 - `DISABLE_PERF_TRACKING` - `true` disables perf tracking (`src/shared/constants.ts`)
-- `OPERATION_TIMEOUT` - default 30000 (`src/shared/constants.ts`)
+- `OPERATION_TIMEOUT` - default 30000; an integer from 1 to 2^32 - 1, else the server does not start. Bounds synchronous JS in evaluate/simplify/derivative/unit_conversion only (`src/shared/constants.ts`)
 - `EXPRESSION_CACHE_SIZE` - LRU cache entries, default 1000 (`src/expression-cache.ts`)
 - `MAX_REQUESTS_PER_WINDOW` (100), `RATE_LIMIT_WINDOW_MS` (60000), `MAX_CONCURRENT_REQUESTS` (10), `MAX_QUEUE_SIZE` (50) - rate limiter (`src/rate-limiter.ts`)
 - `ENABLE_TELEMETRY` (`true` starts the metrics/health HTTP server, default off), `TELEMETRY_PORT` (9090) - (`src/telemetry/server.ts`)

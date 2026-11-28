@@ -26,26 +26,26 @@ src/
 ├── expression-cache.ts  Cache of compiled expressions
 ├── errors.ts            Error classes
 ├── health.ts            Health checks for the telemetry server
-├── utils.ts             withTimeout, performance tracker, package version
+├── utils.ts             withTimeout, runWithTimeout, performance tracker, package version
 ├── types.ts             Empty module. No file imports the module.
 ├── shared/              constants.ts, logger.ts
 └── telemetry/           metrics.ts (prom-client), server.ts (HTTP /metrics and /health)
-test/                    16 vitest files (security/, unit/) and 3 direct-run drivers
+test/                    18 vitest files (security/, unit/) and 3 direct-run drivers
 scripts/ · tools/        Build, guard and graph scripts
 plugin/                  Plugin manifest, MCP configuration, bundle and skill
 ```
 
 ## Size
 
-`repo-tools map` counts 41 files and 11,089 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
+`repo-tools map` counts 43 files and 11,191 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
 
 | Area | Files | Meaning |
 |---|---|---|
-| `src` | 19 | 16 files under `src/` and the 3 `.js` drivers in `test/`. The area classifier puts the drivers in `src`. |
-| `tests` | 15 | The vitest `*.test.ts` files |
-| `tools` | 5 | The files in `scripts/` and `tools/generate-dependency-graph.ts` |
+| `src` | 16 | The files under `src/` |
+| `tests` | 21 | The 18 vitest `*.test.ts` files and the 3 `.js` drivers in `test/` |
+| `tools` | 6 | The 5 files in `scripts/` and `tools/generate-dependency-graph.ts` |
 
-The 16 files under `src/` hold 3,658 lines. The count comes from `file-inventory.json` (the `loc` of each file under `src/`). No `repo-tools` metric records the count.
+The 16 files under `src/` hold 3,714 lines. The count comes from `file-inventory.json` (the `loc` of each file under `src/`). No `repo-tools` metric records the count.
 
 ## Reading the generated reports
 
@@ -65,9 +65,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalFiles | 41 | file-inventory.json |
-| totalTypeScriptFiles | 41 | dependency-graph.json |
-| totalLinesOfCode | 11089 | dependency-graph.json |
+| totalFiles | 43 | file-inventory.json |
+| totalTypeScriptFiles | 43 | dependency-graph.json |
+| totalLinesOfCode | 11191 | dependency-graph.json |
 | entryRoots | 1 | dependency-graph.json |
 | orphanedFiles | 1 | dependency-graph.json |
 | noImporterFileCount | 1 | unused-analysis.json |

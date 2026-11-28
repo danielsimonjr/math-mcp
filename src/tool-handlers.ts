@@ -110,11 +110,11 @@ export async function handleEvaluate(args: {
       const expr = validateExpression(args.expression, 'expression');
       const scope = args.scope ? validateScope(args.scope, 'scope') : {};
       const result = runWithTimeout(
-        () => safeEvaluate(expr, scope),
+        () => math.format(safeEvaluate(expr, scope)),
         DEFAULT_OPERATION_TIMEOUT,
         'evaluate'
       );
-      return successResponse(math.format(result));
+      return successResponse(result);
     }
   );
 }
@@ -129,11 +129,11 @@ export async function handleSimplify(args: {
     async () => {
       const expr = validateExpression(args.expression, 'expression');
       const simplified = runWithTimeout(
-        () => (args.rules ? math.simplify(expr, args.rules) : math.simplify(expr)),
+        () => (args.rules ? math.simplify(expr, args.rules) : math.simplify(expr)).toString(),
         DEFAULT_OPERATION_TIMEOUT,
         'simplify'
       );
-      return successResponse(simplified.toString());
+      return successResponse(simplified);
     }
   );
 }
@@ -152,11 +152,11 @@ export async function handleDerivative(args: {
       const expr = validateExpression(args.expression, 'expression');
       const varName = validateVariableName(args.variable, 'variable');
       const result = runWithTimeout(
-        () => math.derivative(expr, varName),
+        () => math.derivative(expr, varName).toString(),
         DEFAULT_OPERATION_TIMEOUT,
         'derivative'
       );
-      return successResponse(result.toString());
+      return successResponse(result);
     }
   );
 }
@@ -499,12 +499,12 @@ export async function handleUnitConversion(args: {
       }
 
       const result = runWithTimeout(
-        () => math.unit(args.value).to(args.target_unit),
+        () => math.unit(args.value).to(args.target_unit).toString(),
         DEFAULT_OPERATION_TIMEOUT,
         'unit_conversion'
       );
 
-      return successResponse(result.toString());
+      return successResponse(result);
     }
   );
 }

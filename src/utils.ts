@@ -124,8 +124,14 @@ const boundedContext = vm.createContext({ run: (): unknown => undefined });
  *
  * A timer cannot fire while synchronous code runs, so `withTimeout` cannot
  * bound a synchronous engine call. This function runs `fn` through
- * `vm.runInContext` with the `timeout` option. V8 stops the call when the time
- * ends. The event loop stays blocked until then, but not longer.
+ * `vm.runInContext` with the `timeout` option. V8 stops the call at the next
+ * JavaScript interrupt check after the time ends.
+ *
+ * The bound covers synchronous JavaScript only. A native call (for example
+ * `JSON.parse` of a large string) runs to its end before V8 can stop it, so
+ * the call can run far past `timeoutMs` (measured: 3250 ms under a 50 ms
+ * bound). A Promise that `fn` returns is not bounded, and a `finally` block
+ * inside `fn` does not run when the call is stopped.
  *
  * @param fn - The synchronous work, for example one MathTS engine call.
  * @param timeoutMs - The time limit in milliseconds.

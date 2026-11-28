@@ -23,7 +23,7 @@ Each file imports only files in a lower layer. The graph has no circular depende
 2. `callTool` in `register-tools.ts` runs `withRateLimit(globalRateLimiter, () => withErrorHandling(handler, args))`. The rate limiter throws a `RateLimitError` before the handler runs. The error is outside `withErrorHandling`, so the error leaves the tool callback and the MCP SDK handles the error.
 3. The handler in `tool-handlers.ts` validates the input with `validation.ts`. The size limits are the `LIMITS` constants in that file.
 4. `handleEvaluate` and `handleSolve` compile an expression through `expression-cache.ts`.
-5. `math-engine.ts` supplies the MathTS engine that performs the operation. The engine call is synchronous. `handleEvaluate`, `handleSimplify`, `handleDerivative` and `handleUnitConversion` run the engine call through `runWithTimeout` (`utils.ts`). `runWithTimeout` uses `vm.runInContext` with the `timeout` option, so V8 stops the call after `OPERATION_TIMEOUT` ms. The event loop stays blocked until the timeout ends. `handleSolve`, `handleMatrixOperations` and `handleStatistics` have no timeout.
+5. `math-engine.ts` supplies the MathTS engine that performs the operation. The engine call is synchronous. `handleEvaluate`, `handleSimplify`, `handleDerivative` and `handleUnitConversion` run the engine call through `runWithTimeout` (`utils.ts`). `runWithTimeout` uses `vm.runInContext` with the `timeout` option, so V8 stops the call after `OPERATION_TIMEOUT` ms. The result is formatted inside the same bound. The bound covers synchronous JavaScript only: a native call runs to its end first (measured: 3250 ms under a 50 ms bound), and the event loop stays blocked until the call stops. `OPERATION_TIMEOUT` must be an integer from 1 to 2^32 - 1; any other value stops the server at startup. `handleSolve`, `handleMatrixOperations` and `handleStatistics` have no timeout.
 6. `withErrorHandling` turns an error that a handler throws into an MCP response with `isError: true`. A successful result returns through `successResponse` in `handler-utils.ts`.
 
 ## Key design decisions
@@ -62,6 +62,6 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 |---|---|---|
 | runtimeCircularDeps | 0 | dependency-graph.json |
 | typeOnlyCircularDeps | 0 | dependency-graph.json |
-| totalExports | 90 | dependency-graph.json |
+| totalExports | 91 | dependency-graph.json |
 | reachableFiles | 15 | dependency-graph.json |
 | unusedExportsCount | 14 | unused-analysis.json |

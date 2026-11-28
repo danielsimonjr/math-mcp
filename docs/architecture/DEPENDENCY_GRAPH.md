@@ -238,6 +238,7 @@ The codebase is organized into the following modules:
 ### `src/shared/constants.ts` - No dependencies)
 
 **Exports:**
+- Functions: `parseOperationTimeout`
 - Constants: `DEFAULT_OPERATION_TIMEOUT`, `PERF_TRACKING_ENABLED`, `PERF_LOGGING_ENABLED`
 
 ---
@@ -397,14 +398,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 41 |
+| Total Source Files | 43 |
 | Subsystems | 4 |
-| Total Lines of Code | 11089 |
-| Total Exports | 90 |
+| Total Lines of Code | 11191 |
+| Total Exports | 91 |
 | Total Re-exports | 4 |
 | Total Classes | 9 |
 | Total Interfaces | 5 |
-| Total Functions | 48 |
+| Total Functions | 49 |
 | Total Type Guards | 1 |
 | Total Enums | 1 |
 | Type-only Imports | 0 |

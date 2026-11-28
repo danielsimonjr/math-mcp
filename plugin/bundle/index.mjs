@@ -37741,7 +37741,18 @@ var logger = {
 };
 
 // src/shared/constants.ts
-var DEFAULT_OPERATION_TIMEOUT = parseInt(process.env.OPERATION_TIMEOUT || "30000", 10);
+var MAX_VM_TIMEOUT_MS = 4294967295;
+function parseOperationTimeout(raw) {
+  if (raw === void 0 || raw === "") return 3e4;
+  const value = /^[0-9]+$/.test(raw) ? Number(raw) : NaN;
+  if (!Number.isSafeInteger(value) || value < 1 || value > MAX_VM_TIMEOUT_MS) {
+    throw new Error(
+      `OPERATION_TIMEOUT must be an integer from 1 to ${MAX_VM_TIMEOUT_MS} (milliseconds); got ${JSON.stringify(raw)}`
+    );
+  }
+  return value;
+}
+var DEFAULT_OPERATION_TIMEOUT = parseOperationTimeout(process.env.OPERATION_TIMEOUT);
 var PERF_TRACKING_ENABLED = process.env.DISABLE_PERF_TRACKING !== "true";
 var PERF_LOGGING_ENABLED = process.env.ENABLE_PERF_LOGGING === "true";
 
@@ -125488,11 +125499,11 @@ async function handleEvaluate(args) {
       const expr = validateExpression(args.expression, "expression");
       const scope = args.scope ? validateScope(args.scope, "scope") : {};
       const result = runWithTimeout(
-        () => safeEvaluate(expr, scope),
+        () => math_engine_default.format(safeEvaluate(expr, scope)),
         DEFAULT_OPERATION_TIMEOUT2,
         "evaluate"
       );
-      return successResponse(math_engine_default.format(result));
+      return successResponse(result);
     }
   );
 }
@@ -125502,11 +125513,11 @@ async function handleSimplify(args) {
     async () => {
       const expr = validateExpression(args.expression, "expression");
       const simplified = runWithTimeout(
-        () => args.rules ? math_engine_default.simplify(expr, args.rules) : math_engine_default.simplify(expr),
+        () => (args.rules ? math_engine_default.simplify(expr, args.rules) : math_engine_default.simplify(expr)).toString(),
         DEFAULT_OPERATION_TIMEOUT2,
         "simplify"
       );
-      return successResponse(simplified.toString());
+      return successResponse(simplified);
     }
   );
 }
@@ -125520,11 +125531,11 @@ async function handleDerivative(args) {
       const expr = validateExpression(args.expression, "expression");
       const varName = validateVariableName(args.variable, "variable");
       const result = runWithTimeout(
-        () => math_engine_default.derivative(expr, varName),
+        () => math_engine_default.derivative(expr, varName).toString(),
         DEFAULT_OPERATION_TIMEOUT2,
         "derivative"
       );
-      return successResponse(result.toString());
+      return successResponse(result);
     }
   );
 }
@@ -125750,11 +125761,11 @@ async function handleUnitConversion(args) {
         );
       }
       const result = runWithTimeout(
-        () => math_engine_default.unit(args.value).to(args.target_unit),
+        () => math_engine_default.unit(args.value).to(args.target_unit).toString(),
         DEFAULT_OPERATION_TIMEOUT2,
         "unit_conversion"
       );
-      return successResponse(result.toString());
+      return successResponse(result);
     }
   );
 }

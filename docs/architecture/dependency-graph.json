@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "name": "wt-math-mcp-r044",
+    "name": "math-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 41,
+    "totalFiles": 43,
     "totalModules": 3,
-    "totalExports": 90
+    "totalExports": 91
   },
   "modules": {
     "tools": {
@@ -276,6 +276,7 @@
         "nodeDependencies": [],
         "internalDependencies": [],
         "exports": [
+          "parseOperationTimeout",
           "DEFAULT_OPERATION_TIMEOUT",
           "PERF_TRACKING_ENABLED",
           "PERF_LOGGING_ENABLED"
@@ -660,6 +661,22 @@
         ],
         "exports": []
       },
+      "test/unit/engine-timeout-real.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/tool-handlers.ts",
+            "imports": [
+              "*"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/unit/engine-timeout.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -825,6 +842,24 @@
         ],
         "exports": []
       },
+      "test/unit/shared/operation-timeout.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:vm"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/shared/constants.ts",
+            "imports": [
+              "parseOperationTimeout"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/unit/solver.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -932,11 +967,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 41,
-    "totalSourceFiles": 41,
+    "totalTypeScriptFiles": 43,
+    "totalSourceFiles": 43,
     "totalModules": 3,
-    "totalLinesOfCode": 11089,
-    "totalExports": 90,
+    "totalLinesOfCode": 11191,
+    "totalExports": 91,
     "entryRoots": 1,
     "reachableFiles": 15,
     "dormantFiles": 1,
@@ -954,7 +989,7 @@
     "typeOnlyFilesInCycles": 0,
     "totalClasses": 9,
     "totalInterfaces": 5,
-    "totalFunctions": 48,
+    "totalFunctions": 49,
     "totalTypeGuards": 1,
     "totalEnums": 1,
     "totalConstants": 20,
