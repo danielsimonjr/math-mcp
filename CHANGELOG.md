@@ -7,6 +7,10 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Removed
+
+- **`src/types.ts`.** The module was empty (`export {};`) and no file imported it. The plugin bundle does not change. The architecture reports are regenerated: 39 source files, no orphan.
+
 ### Added
 
 - **CI proves that the committed plugin bundle equals a fresh build.** `scripts/check-bundle-content.mjs` (`bun run check:bundle-content`) builds `scripts/bundle.mjs` into a temporary folder and compares every file with `plugin/bundle/`; a mismatch names the first differing file, byte and line. The `Lint` job runs it on Ubuntu for `pull_request` and `push`. `scripts/bundle.mjs` takes its output folder from `BUNDLE_OUT_ROOT` (default `plugin`), and `.gitattributes` keeps `plugin/bundle/` byte-exact on Windows checkouts. The committed bundle had gone stale after the Prettier change below, so it is rebuilt: only line breaks differ, and the sha256 of each file with all whitespace removed is equal.

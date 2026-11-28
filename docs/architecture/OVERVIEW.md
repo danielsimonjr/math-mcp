@@ -27,7 +27,6 @@ src/
 ├── errors.ts            Error classes
 ├── health.ts            Health checks for the telemetry server
 ├── utils.ts             withTimeout, performance tracker, package version
-├── types.ts             Empty module. No file imports the module.
 ├── shared/              constants.ts, logger.ts
 └── telemetry/           metrics.ts (prom-client), server.ts (HTTP /metrics and /health)
 test/                    15 vitest files (security/, unit/) and 3 direct-run drivers
@@ -37,7 +36,7 @@ plugin/                  Plugin manifest, MCP configuration, bundle and skill
 
 ## Size
 
-`repo-tools map` counts 40 source files and 10,950 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
+`repo-tools map` counts 39 source files and 10,939 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
 
 | Area | Files | Meaning |
 |---|---|---|
@@ -51,12 +50,11 @@ The 16 files under `src/` hold 3,658 lines. The count comes from `file-inventory
 
 The files in this directory that `repo-tools map` writes are generated. Do not edit them by hand. Regenerate them.
 
-One file has no importer. A search of the repository confirms the result.
+No file in `src/` is an orphan.
 
-- **`src/types.ts` has no importer and no export.** The module is empty. The docstring says the file holds shared interfaces. The file holds none. A person can delete the file, or can move shared interfaces into the file.
 - **The three drivers in `test/` run by direct execution.** The npm scripts `test`, `test:correctness` and `test:mcp` start them. A static import analysis cannot see a script entry. `repo-tools map` reads the `test/` folder as tests and does not list the drivers as orphans.
 
-`repo-tools map` reports `src/types.ts` as an orphan and as a file with no importer. The other 38 files have an importer or a known role.
+`repo-tools map` reports no orphan and no file with no importer. Each of the 39 files has an importer or a known role.
 
 ## Verification
 
@@ -65,9 +63,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalFiles | 40 | file-inventory.json |
-| totalTypeScriptFiles | 40 | dependency-graph.json |
-| totalLinesOfCode | 10950 | dependency-graph.json |
+| totalFiles | 39 | file-inventory.json |
+| totalTypeScriptFiles | 39 | dependency-graph.json |
+| totalLinesOfCode | 10939 | dependency-graph.json |
 | entryRoots | 1 | dependency-graph.json |
-| orphanedFiles | 1 | dependency-graph.json |
-| noImporterFileCount | 1 | unused-analysis.json |
+| orphanedFiles | 0 | dependency-graph.json |
+| noImporterFileCount | 0 | unused-analysis.json |

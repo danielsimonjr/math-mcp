@@ -1,10 +1,10 @@
 {
-  "totalFiles": 40,
+  "totalFiles": 39,
   "byDisposition": {
     "reachable": 14,
     "build-entry": 1,
     "test-only": 0,
-    "orphan": 1,
+    "orphan": 0,
     "test": 18,
     "tool": 6,
     "config": 0,
@@ -13,12 +13,12 @@
   },
   "byArea": {
     "tools": 6,
-    "src": 16,
+    "src": 15,
     "tests": 18
   },
   "byPackage": {
     "(root)": 24,
-    "@danielsimonjr/math-mcp": 16
+    "@danielsimonjr/math-mcp": 15
   },
   "files": [
     {
@@ -146,13 +146,6 @@
       "area": "src",
       "disposition": "reachable",
       "loc": 510
-    },
-    {
-      "file": "src/types.ts",
-      "package": "@danielsimonjr/math-mcp",
-      "area": "src",
-      "disposition": "orphan",
-      "loc": 11
     },
     {
       "file": "src/utils.ts",

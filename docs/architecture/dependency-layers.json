@@ -337,14 +337,6 @@
           "handleUnitConversion"
         ]
       },
-      "src/types.ts": {
-        "description": "Holds interfaces that need to be referenced from multiple layers",
-        "externalDependencies": [],
-        "nodeDependencies": [],
-        "internalDependencies": [],
-        "workspaceDependencies": [],
-        "exports": []
-      },
       "src/utils.ts": {
         "description": "This module provides common utility functions including:",
         "externalDependencies": [],
@@ -675,7 +667,6 @@
         "src/rate-limiter.ts",
         "src/register-tools.ts",
         "src/tool-handlers.ts",
-        "src/types.ts",
         "src/utils.ts",
         "src/validation.ts"
       ]

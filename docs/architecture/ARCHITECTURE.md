@@ -11,7 +11,7 @@ Each file imports only files in a lower layer. The graph has no circular depende
 | 3 | `tool-handlers.ts`, `health.ts` | `errors`, `expression-cache`, `handler-utils`, `math-engine`, `utils`, `validation`; `rate-limiter`, `utils` |
 | 2 | `expression-cache.ts`, `handler-utils.ts`, `rate-limiter.ts`, `telemetry/metrics.ts` | `utils`, `errors` |
 | 1 | `utils.ts`, `validation.ts` | `errors`, `shared/constants`, `shared/logger` |
-| 0 | `errors.ts`, `math-engine.ts`, `shared/constants.ts`, `shared/logger.ts`, `types.ts` | no file in `src/` |
+| 0 | `errors.ts`, `math-engine.ts`, `shared/constants.ts`, `shared/logger.ts` | no file in `src/` |
 
 `utils.ts` re-exports `logger` and `LogLevel`. Most files import the logger through `utils.ts`.
 
@@ -49,9 +49,8 @@ Each file imports only files in a lower layer. The graph has no circular depende
 ## Findings from the dependency graph
 
 - **Four exported telemetry symbols have no use.** Each symbol occurs once in the repository, at its own declaration. A search of the whole repository confirms the result. The symbols are `activeConnections`, `mcpRequests` and `rateLimitQueue` in `telemetry/metrics.ts`, and `getTelemetryServer` in `telemetry/server.ts`. The three metrics are declared. No code increments or reads them. The `prom-client` constructors register each metric with the registry. A scrape of `/metrics` therefore shows the metrics as series that stay at zero. To remove the series, delete the declarations. Deleting only the `export` keyword leaves the series.
-- **`src/types.ts` is an empty module** with no importer (see OVERVIEW.md).
 - **The repository has no duplicate symbol.** `duplicate-symbols.json` lists none.
-- **One file is an orphan.** `src/types.ts` is unused. The three drivers in `test/` run by direct execution, and `repo-tools map` reads them as tests.
+- **No file is an orphan.** The three drivers in `test/` run by direct execution, and `repo-tools map` reads them as tests.
 
 ## Verification
 
