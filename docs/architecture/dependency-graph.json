@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "name": "math-mcp",
+    "name": "wt-math-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
     "totalFiles": 43,
@@ -971,7 +971,7 @@
     "totalTypeScriptFiles": 43,
     "totalSourceFiles": 43,
     "totalModules": 3,
-    "totalLinesOfCode": 11204,
+    "totalLinesOfCode": 11213,
     "totalExports": 91,
     "entryRoots": 1,
     "reachableFiles": 15,

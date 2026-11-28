@@ -271,7 +271,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 102
+      "loc": 111
     },
     {
       "file": "test/unit/shared/logger.test.ts",

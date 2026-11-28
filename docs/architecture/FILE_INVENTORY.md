@@ -79,7 +79,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/unit/handler-utils.test.ts` | (root) | tests | test | 138 |
 | `test/unit/health.test.ts` | (root) | tests | test | 289 |
 | `test/unit/rate-limiter.test.ts` | (root) | tests | test | 670 |
-| `test/unit/shared/constants.test.ts` | (root) | tests | test | 102 |
+| `test/unit/shared/constants.test.ts` | (root) | tests | test | 111 |
 | `test/unit/shared/logger.test.ts` | (root) | tests | test | 198 |
 | `test/unit/shared/operation-timeout.test.ts` | (root) | tests | test | 48 |
 | `test/unit/solver.test.ts` | (root) | tests | test | 93 |
