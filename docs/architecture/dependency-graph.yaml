@@ -2,7 +2,7 @@ metadata:
   name: math-mcp
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 39
+  totalFiles: 40
   totalModules: 3
   totalExports: 89
 modules:
@@ -13,6 +13,16 @@ modules:
       nodeDependencies:
         - node:fs
         - node:path
+      internalDependencies: []
+      exports: []
+    scripts/check-bundle-content.mjs:
+      externalDependencies: []
+      nodeDependencies:
+        - node:child_process
+        - node:fs
+        - node:os
+        - node:path
+        - node:url
       internalDependencies: []
       exports: []
     scripts/check-dependencies.js:
@@ -633,10 +643,10 @@ modules:
           typeOnly: false
       exports: []
 statistics:
-  totalTypeScriptFiles: 39
-  totalSourceFiles: 39
+  totalTypeScriptFiles: 40
+  totalSourceFiles: 40
   totalModules: 3
-  totalLinesOfCode: 10848
+  totalLinesOfCode: 10950
   totalExports: 89
   entryRoots: 1
   reachableFiles: 15

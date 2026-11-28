@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 39
+**Total files**: 40
 
 ## Disposition counts
 
@@ -19,11 +19,11 @@ This report lists each source file that the map census finds, with a disposition
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 1 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
 | `test` | 18 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
-| `tool` | 5 | A file in a `tools/` or `scripts/` folder outside `src/`. |
+| `tool` | 6 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 0 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **39** | |
+| **Total** | **40** | |
 
 ## Per-area counts
 
@@ -31,20 +31,21 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `src` | 16 |
 | `tests` | 18 |
-| `tools` | 5 |
+| `tools` | 6 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 23 |
+| `(root)` | 24 |
 | `@danielsimonjr/math-mcp` | 16 |
 
 ## All files
 
 | File | Package | Area | Disposition | Lines |
 | --- | --- | --- | --- | --: |
-| `scripts/bundle.mjs` | (root) | tools | tool | 70 |
+| `scripts/bundle.mjs` | (root) | tools | tool | 76 |
+| `scripts/check-bundle-content.mjs` | (root) | tools | tool | 96 |
 | `scripts/check-dependencies.js` | (root) | tools | tool | 223 |
 | `scripts/publish-version-guard.mjs` | (root) | tools | tool | 73 |
 | `scripts/verify-mathts-coverage.mjs` | (root) | tools | tool | 38 |
