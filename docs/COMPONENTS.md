@@ -152,7 +152,7 @@ Shared utilities for tool handlers.
 
 **ToolResponse Type:**
 ```typescript
-type ToolResponse = CallToolResult; // from @modelcontextprotocol/sdk
+type ToolResponse = CallToolResult; // from @modelcontextprotocol/server
 ```
 
 `successResponse` sets `isError: false`. `errorResponse` sets `isError: true` and puts `JSON.stringify({ error, errorType })` in `content[0].text`.
@@ -185,7 +185,6 @@ Error
 | `ValidationError` | Invalid input format/type |
 | `SizeLimitError` | Input exceeds size limits |
 | `ComplexityError` | Expression too complex |
-| `WasmError` | Defined for backward compatibility; unused since the WASM acceleration layer was removed in v4 |
 | `TimeoutError` | Operation exceeded timeout |
 | `RateLimitError` | Rate limit exceeded (carries an optional `stats` snapshot) |
 
@@ -331,7 +330,7 @@ Prometheus metrics collection.
 | `math_mcp_active_connections` | Gauge | - | Active connections |
 | `math_mcp_requests_total` | Counter | tool, status | MCP requests |
 
-**No code in `src/` updates these series.** No file calls `recordOperation`, `recordError`, `recordCacheOperation`, `recordRateLimitHit` or `recordInputSize`, and no file uses `activeConnections`, `mcpRequests` or `rateLimitQueue`. Each custom series therefore stays at zero or empty. Only the default process metrics change.
+**No code in `src/` updates these series.** No file calls the `metrics.ts` functions `recordOperation`, `recordError`, `recordCacheOperation`, `recordRateLimitHit` or `recordInputSize` (the `perfTracker.recordOperation` calls in `handler-utils.ts` are the in-process performance tracker of `utils.ts`, not Prometheus), and no file uses `activeConnections`, `mcpRequests` or `rateLimitQueue`. Each custom series therefore stays at zero or empty. Only the default process metrics change.
 
 Also registers default Node.js process metrics (memory, CPU, event loop) via `promClient.collectDefaultMetrics`.
 
@@ -421,6 +420,7 @@ export { logger, LogLevel } from './shared/logger.js'; // deprecated re-export
 async function getPackageVersion(): Promise<string>
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, operationName?: string, abortFn?: () => void): Promise<T>
 function formatNumber(value: number, decimals?: number): string
+function isPlainObject(value: unknown): value is Record<string, unknown>
 const perfTracker: PerformanceTracker
 const DEFAULT_OPERATION_TIMEOUT: number  // OPERATION_TIMEOUT, default 30000 ms
 ```

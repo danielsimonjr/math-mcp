@@ -337,7 +337,7 @@ interface CacheStats {
 
 `telemetry/metrics.ts` declares the custom series and registers them with one Prometheus registry. `telemetry/server.ts` serves the registry at `GET /metrics` when `ENABLE_TELEMETRY=true`.
 
-No code in `src/` records a value into a custom series. No file calls `recordOperation`, `recordError`, `recordCacheOperation`, `recordRateLimitHit` or `recordInputSize`. A scrape therefore shows the custom series at zero or empty. Only the default process metrics (`promClient.collectDefaultMetrics`) change.
+No code in `src/` records a value into a custom series. No file calls the `metrics.ts` functions `recordOperation`, `recordError`, `recordCacheOperation`, `recordRateLimitHit` or `recordInputSize`. The `perfTracker.recordOperation` calls in `handler-utils.ts` go to the in-process tracker of `utils.ts` (the flow below), not to Prometheus. A scrape therefore shows the custom series at zero or empty. Only the default process metrics (`promClient.collectDefaultMetrics`) change.
 
 `handler-utils.ts` `executeHandler` records each duration in `perfTracker` (`utils.ts`), not in Prometheus. `index.ts` logs the `perfTracker` statistics every 5 minutes when `ENABLE_PERF_LOGGING=true`.
 

@@ -9,7 +9,7 @@ Documentation in reverse chronological order (latest first).
 
 ### Documentation
 
-- **docs/COMPONENTS.md and docs/DATAFLOW.md match `src/`.** Each `function` signature in COMPONENTS.md now equals the declaration that `tsc --declaration` emits (22 of 22; before: 11 of 19). Removed claims with no code: `WasmError`, the WASM health check and the `wasm` key of `HealthResponse`. `ToolResponse` is the SDK type `CallToolResult`. The metrics table lists all ten series. Both files now state that no code in `src/` records a value into a custom Prometheus series, so each custom series stays at zero; DATAFLOW.md no longer shows a metrics flow that does not exist. Both files stay in `docs/` with a note that no doc gate reads them.
+- **docs/COMPONENTS.md and docs/DATAFLOW.md match `src/`.** Each `function` signature in COMPONENTS.md now equals the declaration that `tsc --declaration` emits (22 of 22; before: 11 of 19). Removed claims with no code: `WasmError`, the WASM health check and the `wasm` key of `HealthResponse`. `ToolResponse` is the SDK type `CallToolResult` from `@modelcontextprotocol/server`. The `utils.ts` export list includes `isPlainObject`. The metrics table lists all ten series. Both files now state that no code in `src/` records a value into a custom Prometheus series, so each custom series stays at zero; DATAFLOW.md no longer shows a metrics flow that does not exist. Both files stay in `docs/` with a note that no doc gate reads them.
 
 ### Added
 
