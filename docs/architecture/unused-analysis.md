@@ -6,9 +6,9 @@
 
 ## Summary
 
-- **Files with no in-repo importer**: 1
-- **Dormant files**: 1
-  - **Orphaned (reachable from nothing)**: 1
+- **Files with no in-repo importer**: 0
+- **Dormant files**: 0
+  - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
 - **Potentially unused exports**: 14
   - **Unreferenced anywhere**: 4
@@ -27,7 +27,7 @@
 
 Source files that no root and no test reaches. Verify each one before you delete it.
 
-- `src/types.ts`
+_None._
 
 ## Dormant files: test-only
 
@@ -39,7 +39,7 @@ _None._
 
 No file of this repository imports these files. Do not use the list as a deletion list.
 
-- `src/types.ts`
+_None._
 
 ## Exports unreferenced anywhere
 

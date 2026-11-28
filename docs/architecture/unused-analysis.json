@@ -11,7 +11,7 @@
     "unreferencedAnywhereCount": 4,
     "referencedInModuleCount": 10,
     "unclassifiedExportCount": 0,
-    "noImporterFileCount": 1
+    "noImporterFileCount": 0
   },
   "unreferencedAnywhere": {
     "src/telemetry/metrics.ts": [
@@ -56,7 +56,5 @@
     ]
   },
   "unclassifiedExports": {},
-  "noImporterFiles": [
-    "src/types.ts"
-  ]
+  "noImporterFiles": []
 }

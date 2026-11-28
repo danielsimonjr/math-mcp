@@ -8,23 +8,22 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Source Files | 16 |
+| Total Source Files | 15 |
 | Total Test Files | 18 |
 | Source Files with Tests | 11 |
-| Source Files without Tests | 5 |
-| Coverage (raw, direct-import) | **68.8%** |
+| Source Files without Tests | 4 |
+| Coverage (raw, direct-import) | **73.3%** |
 ---
 
 ## Source Files Without Test Coverage
 
-The following 5 source files are not directly imported by any test file:
+The following 4 source files are not directly imported by any test file:
 
 ### root/
 
 - `src/index.ts`
 - `src/math-engine.ts`
 - `src/register-tools.ts`
-- `src/types.ts`
 
 ### telemetry/
 

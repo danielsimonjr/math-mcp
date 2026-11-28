@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 43
+**Total files**: 42
 
 ## Disposition counts
 
@@ -17,19 +17,19 @@ This report lists each source file that the map census finds, with a disposition
 | `reachable` | 14 | A `src`-area file that an entry root reaches. |
 | `build-entry` | 1 | A `src`-area file that is an entry root. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
-| `orphan` | 1 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
+| `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
 | `test` | 21 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 6 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 0 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **43** | |
+| **Total** | **42** | |
 
 ## Per-area counts
 
 | Area | Files |
 | --- | --: |
-| `src` | 16 |
+| `src` | 15 |
 | `tests` | 21 |
 | `tools` | 6 |
 
@@ -38,7 +38,7 @@ This report lists each source file that the map census finds, with a disposition
 | Package | Files |
 | --- | --: |
 | `(root)` | 27 |
-| `@danielsimonjr/math-mcp` | 16 |
+| `@danielsimonjr/math-mcp` | 15 |
 
 ## All files
 
@@ -62,7 +62,6 @@ This report lists each source file that the map census finds, with a disposition
 | `src/telemetry/metrics.ts` | @danielsimonjr/math-mcp | src | reachable | 327 |
 | `src/telemetry/server.ts` | @danielsimonjr/math-mcp | src | reachable | 315 |
 | `src/tool-handlers.ts` | @danielsimonjr/math-mcp | src | reachable | 510 |
-| `src/types.ts` | @danielsimonjr/math-mcp | src | orphan | 11 |
 | `src/utils.ts` | @danielsimonjr/math-mcp | src | reachable | 329 |
 | `src/validation.ts` | @danielsimonjr/math-mcp | src | reachable | 583 |
 | `test/correctness-tests.js` | (root) | tests | test | 635 |

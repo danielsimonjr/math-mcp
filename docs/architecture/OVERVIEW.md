@@ -27,7 +27,6 @@ src/
 ├── errors.ts            Error classes
 ├── health.ts            Health checks for the telemetry server
 ├── utils.ts             withTimeout, runWithTimeout, performance tracker, package version
-├── types.ts             Empty module. No file imports the module.
 ├── shared/              constants.ts, logger.ts
 └── telemetry/           metrics.ts (prom-client), server.ts (HTTP /metrics and /health)
 test/                    18 vitest files (security/, unit/) and 3 direct-run drivers
@@ -37,26 +36,25 @@ plugin/                  Plugin manifest, MCP configuration, bundle and skill
 
 ## Size
 
-`repo-tools map` counts 43 files and 11,213 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
+`repo-tools map` counts 42 files and 11,202 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
 
 | Area | Files | Meaning |
 |---|---|---|
-| `src` | 16 | The files under `src/` |
+| `src` | 15 | The files under `src/` |
 | `tests` | 21 | The 18 vitest `*.test.ts` files and the 3 `.js` drivers in `test/` |
 | `tools` | 6 | The 5 files in `scripts/` and `tools/generate-dependency-graph.ts` |
 
-The 16 files under `src/` hold 3,714 lines. The count comes from `file-inventory.json` (the `loc` of each file under `src/`). No `repo-tools` metric records the count.
+The 15 files under `src/` hold 3,703 lines. The count comes from `file-inventory.json` (the `loc` of each file under `src/`). No `repo-tools` metric records the count.
 
 ## Reading the generated reports
 
 The files in this directory that `repo-tools map` writes are generated. Do not edit them by hand. Regenerate them.
 
-One file has no importer. A search of the repository confirms the result.
+No file in `src/` is an orphan.
 
-- **`src/types.ts` has no importer and no export.** The module is empty. The docstring says the file holds shared interfaces. The file holds none. A person can delete the file, or can move shared interfaces into the file.
 - **The three drivers in `test/` run by direct execution.** The npm scripts `test`, `test:correctness` and `test:mcp` start them. A static import analysis cannot see a script entry. `repo-tools map` reads the `test/` folder as tests and does not list the drivers as orphans.
 
-`repo-tools map` reports `src/types.ts` as an orphan and as a file with no importer. The other 39 files have an importer or a known role.
+`repo-tools map` reports no orphan and no file with no importer. Each of the 42 files has an importer or a known role.
 
 ## Verification
 
@@ -65,9 +63,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalFiles | 43 | file-inventory.json |
-| totalTypeScriptFiles | 43 | dependency-graph.json |
-| totalLinesOfCode | 11213 | dependency-graph.json |
+| totalFiles | 42 | file-inventory.json |
+| totalTypeScriptFiles | 42 | dependency-graph.json |
+| totalLinesOfCode | 11202 | dependency-graph.json |
 | entryRoots | 1 | dependency-graph.json |
-| orphanedFiles | 1 | dependency-graph.json |
-| noImporterFileCount | 1 | unused-analysis.json |
+| orphanedFiles | 0 | dependency-graph.json |
+| noImporterFileCount | 0 | unused-analysis.json |

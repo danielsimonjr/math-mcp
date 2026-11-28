@@ -1,19 +1,19 @@
 {
   "metadata": {
-    "totalSourceFiles": 16,
+    "totalSourceFiles": 15,
     "totalTestFiles": 18,
     "testedCount": 11,
-    "untestedCount": 5,
-    "coveragePercent": "68.8",
+    "untestedCount": 4,
+    "coveragePercent": "73.3",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 16,
+      "activeFiles": 15,
       "testedActive": 11,
-      "activeUntested": 5,
+      "activeUntested": 4,
       "excludedTotal": 0,
-      "percent": "68.8",
+      "percent": "73.3",
       "breakdown": {
-        "active_untested": 5
+        "active_untested": 4
       }
     }
   },
@@ -21,8 +21,7 @@
     "src/index.ts",
     "src/math-engine.ts",
     "src/register-tools.ts",
-    "src/telemetry/server.ts",
-    "src/types.ts"
+    "src/telemetry/server.ts"
   ],
   "testedFiles": [
     "src/errors.ts",
@@ -91,7 +90,6 @@
       "test/unit/engine-timeout.test.ts",
       "test/unit/solver.test.ts"
     ],
-    "src/types.ts": [],
     "src/utils.ts": [
       "test/security/dos.test.ts",
       "test/unit/utils.test.ts"
@@ -187,10 +185,6 @@
     },
     {
       "file": "src/telemetry/server.ts",
-      "category": null
-    },
-    {
-      "file": "src/types.ts",
       "category": null
     }
   ]

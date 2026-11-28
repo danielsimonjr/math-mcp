@@ -218,7 +218,6 @@ math-mcp/
 │   ├── expression-cache.ts # LRU cache for parsed/evaluated expressions
 │   ├── health.ts           # Health-check system
 │   ├── errors.ts           # Error classes
-│   ├── types.ts            # Empty module (no importers)
 │   ├── shared/             # constants.ts, logger.ts
 │   └── telemetry/          # metrics.ts (Prometheus), server.ts (HTTP :9090)
 ├── test/

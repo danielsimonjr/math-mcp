@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "name": "wt-math-mcp",
+    "name": "math-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 43,
+    "totalFiles": 42,
     "totalModules": 3,
     "totalExports": 91
   },
@@ -444,12 +444,6 @@
           "handleStatistics",
           "handleUnitConversion"
         ]
-      },
-      "src/types.ts": {
-        "externalDependencies": [],
-        "nodeDependencies": [],
-        "internalDependencies": [],
-        "exports": []
       },
       "src/utils.ts": {
         "externalDependencies": [],
@@ -968,20 +962,20 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 43,
-    "totalSourceFiles": 43,
+    "totalTypeScriptFiles": 42,
+    "totalSourceFiles": 42,
     "totalModules": 3,
-    "totalLinesOfCode": 11213,
+    "totalLinesOfCode": 11202,
     "totalExports": 91,
     "entryRoots": 1,
     "reachableFiles": 15,
-    "dormantFiles": 1,
-    "orphanedFiles": 1,
+    "dormantFiles": 0,
+    "orphanedFiles": 0,
     "testOnlyFiles": 0,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 0,
     "totalTypeOnlyImports": 0,
-    "noImporterFileCount": 1,
+    "noImporterFileCount": 0,
     "unusedExportsCount": 14,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 0,
@@ -1001,10 +995,8 @@
       "src/index.ts"
     ],
     "reachableCount": 15,
-    "dormantCount": 1,
-    "orphaned": [
-      "src/types.ts"
-    ],
+    "dormantCount": 0,
+    "orphaned": [],
     "testOnly": []
   },
   "warnings": []

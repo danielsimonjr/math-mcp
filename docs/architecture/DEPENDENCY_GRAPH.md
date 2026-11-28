@@ -30,7 +30,7 @@ This document provides a comprehensive dependency graph of all files, components
 
 The codebase is organized into the following modules:
 
-- **root**: 11 files
+- **root**: 10 files
 - **entry**: 1 file
 - **shared**: 2 files
 - **telemetry**: 2 files
@@ -160,10 +160,6 @@ The codebase is organized into the following modules:
 **Exports:**
 - Functions: `handleEvaluate`, `handleSimplify`, `handleDerivative`, `handleSolve`, `handleMatrixOperations`, `handleStatistics`, `handleUnitConversion`
 - Re-exports: `ToolResponse`, `withErrorHandling`
-
----
-
-### `src/types.ts` - Holds interfaces that need to be referenced from multiple layers
 
 ---
 
@@ -322,7 +318,6 @@ The codebase is organized into the following modules:
 | `src/math-engine` | 0 files | 1 file |
 | `src/shared/constants` | 0 files | 1 file |
 | `src/shared/logger` | 0 files | 1 file |
-| `src/types` | 0 files | 0 files |
 
 ---
 
@@ -346,49 +341,50 @@ graph TD
         N5[rate-limiter]
         N6[register-tools]
         N7[tool-handlers]
-        N8[types]
-        N9[utils]
-        N10[...1 more]
+        N8[utils]
+        N9[validation]
     end
 
     subgraph Entry
-        N11[index]
+        N10[index]
     end
 
     subgraph Shared
-        N12[constants]
-        N13[logger]
+        N11[constants]
+        N12[logger]
     end
 
     subgraph Telemetry
-        N14[metrics]
-        N15[server]
+        N13[metrics]
+        N14[server]
     end
 
-    N1 --> N9
-    N2 --> N9
+    N1 --> N8
+    N2 --> N8
     N2 --> N0
-    N3 --> N9
+    N3 --> N8
     N3 --> N5
-    N11 --> N15
-    N11 --> N6
-    N11 --> N9
-    N5 --> N9
+    N10 --> N14
+    N10 --> N6
+    N10 --> N8
+    N5 --> N8
     N5 --> N0
     N6 --> N5
     N6 --> N7
-    N14 --> N9
-    N15 --> N9
-    N15 --> N14
-    N15 --> N3
+    N13 --> N8
+    N14 --> N8
+    N14 --> N13
+    N14 --> N3
     N7 --> N4
-    N7 --> N0
     N7 --> N9
+    N7 --> N0
+    N7 --> N8
     N7 --> N1
     N7 --> N2
+    N8 --> N0
+    N8 --> N12
+    N8 --> N11
     N9 --> N0
-    N9 --> N13
-    N9 --> N12
 ```
 
 ---
@@ -398,9 +394,9 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 43 |
+| Total Source Files | 42 |
 | Subsystems | 4 |
-| Total Lines of Code | 11213 |
+| Total Lines of Code | 11202 |
 | Total Exports | 91 |
 | Total Re-exports | 4 |
 | Total Classes | 9 |
