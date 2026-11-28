@@ -7,6 +7,13 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Docs no longer name the deleted `src/types.ts`.** `docs/STYLE_GUIDE.md` (layout tree and review
+  checklist), `docs/PRODUCT_SPECIFICATION.md` and `docs/TEST_VERIFICATION_PLAN.md` (layout trees)
+  still listed the module that #122 removed. The checklist item now says that a type is defined in
+  the module that owns it.
+
 ### Removed
 
 - **`src/types.ts`.** The module was empty (`export {};`) and no file imported it. The plugin bundle does not change. The architecture reports are regenerated: 42 files, no orphan. The README tree, `CLAUDE.md` and the `OVERVIEW.md` size table no longer name the file; the area table now matches `file-inventory.json` (src 15, tests 21, tools 6).
