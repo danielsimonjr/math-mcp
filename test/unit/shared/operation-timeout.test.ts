@@ -5,7 +5,7 @@
  * makes each bounded call throw ERR_OUT_OF_RANGE, so the parser rejects it at
  * startup with the variable name in the message.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import vm from 'node:vm';
 import { parseOperationTimeout } from '../../../src/shared/constants.js';
 
@@ -30,6 +30,19 @@ describe('parseOperationTimeout', () => {
     for (const ok of ['50', '4294967295']) {
       const t = parseOperationTimeout(ok);
       expect(vm.runInNewContext('1 + 1', {}, { timeout: t })).toBe(2);
+    }
+  });
+});
+
+describe('DEFAULT_OPERATION_TIMEOUT uses the parser', () => {
+  it('an invalid OPERATION_TIMEOUT stops the module load', async () => {
+    vi.stubEnv('OPERATION_TIMEOUT', '0');
+    vi.resetModules();
+    try {
+      await expect(import('../../../src/shared/constants.js')).rejects.toThrow(/OPERATION_TIMEOUT/);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
     }
   });
 });

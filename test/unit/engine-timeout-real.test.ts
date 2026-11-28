@@ -2,7 +2,7 @@
  * The operation timeout stops a real, effectively endless engine call.
  *
  * No mock: `simplify` of a 40-term polynomial to the 6th power runs for more
- * than 120 s on the real MathTS engine (measured). The bound must stop it.
+ * than 90 s on the real MathTS engine (measured). The bound must stop it.
  */
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 

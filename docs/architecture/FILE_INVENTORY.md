@@ -81,7 +81,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/unit/rate-limiter.test.ts` | (root) | tests | test | 670 |
 | `test/unit/shared/constants.test.ts` | (root) | tests | test | 102 |
 | `test/unit/shared/logger.test.ts` | (root) | tests | test | 198 |
-| `test/unit/shared/operation-timeout.test.ts` | (root) | tests | test | 35 |
+| `test/unit/shared/operation-timeout.test.ts` | (root) | tests | test | 48 |
 | `test/unit/solver.test.ts` | (root) | tests | test | 93 |
 | `test/unit/telemetry/metrics.test.ts` | (root) | tests | test | 246 |
 | `test/unit/utils.test.ts` | (root) | tests | test | 327 |
