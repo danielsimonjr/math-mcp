@@ -128,3 +128,29 @@ jobs:
 
       - name: Fail when an architecture document claim no longer matches the source
         run: repo-tools check . --docs=docs/architecture
+
+  # The two documentation gates. No other job reads the architecture documents or the doc
+  # comments, so drift there turns no check red without this job. It reads the committed
+  # documents and source and writes nothing; it needs no Bun and no install. The version is
+  # pinned in one place: the exact devDependency `@danielsimonjr/repo-tools` in package.json.
+  # `bun run docs:deps` writes the reports with that same version, so the generator and this
+  # check cannot disagree. Raise the pin in a pull request that also re-measures the documents.
+  doc-gates:
+    name: Doc gates (repo-tools)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Install the pinned repo-tools
+        run: |
+          REPO_TOOLS_VERSION=$(node -p "require('./package.json').devDependencies['@danielsimonjr/repo-tools']")
+          if ! printf '%s\n' "$REPO_TOOLS_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "package.json must pin @danielsimonjr/repo-tools to an exact version, got '$REPO_TOOLS_VERSION'"; exit 1
+          fi
+          npm install --global "@danielsimonjr/repo-tools@${REPO_TOOLS_VERSION}"
+      - name: Architecture documents match the source
+        run: repo-tools check . --docs=docs/architecture
+      - name: Exported symbols carry doc comments
+        run: repo-tools docs check src

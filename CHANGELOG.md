@@ -7,6 +7,15 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Added
+
+- **CI runs the two documentation gates.** A new `doc-gates` job runs
+  `repo-tools check . --docs=docs/architecture` and `repo-tools docs check src`. Before this change,
+  no CI job read the architecture documents or the doc comments, so drift turned no check red.
+  `@danielsimonjr/repo-tools` is an exact devDependency (`2.8.0`). The job reads that pin from
+  `package.json` and fails when the pin is not an exact version. `bun run docs:deps` regenerates the
+  reports with the same version. The generated reports are regenerated with `2.8.0`.
+
 ### Removed
 
 - **`src/types.ts`.** The module was empty (`export {};`) and no file imported it. The plugin bundle does not change. The architecture reports are regenerated: 42 files, no orphan. The README tree, `CLAUDE.md` and the `OVERVIEW.md` size table no longer name the file; the area table now matches `file-inventory.json` (src 15, tests 21, tools 6).

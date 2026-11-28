@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "name": "math-mcp",
+    "name": "@danielsimonjr/math-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
     "totalFiles": 42,
