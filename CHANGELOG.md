@@ -7,13 +7,18 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Added
+
+- **CI proves that the committed plugin bundle equals a fresh build.** `scripts/check-bundle-content.mjs` (`bun run check:bundle-content`) builds `scripts/bundle.mjs` into a temporary folder and compares every file with `plugin/bundle/`; a mismatch names the first differing file, byte and line. The `Lint` job runs it on Ubuntu for `pull_request` and `push`. `scripts/bundle.mjs` takes its output folder from `BUNDLE_OUT_ROOT` (default `plugin`), and `.gitattributes` keeps `plugin/bundle/` byte-exact on Windows checkouts. The committed bundle had gone stale after the Prettier change below, so it is rebuilt: only line breaks differ, and the sha256 of each file with all whitespace removed is equal.
+
 ### Changed
 
 - **The sources in `src` are formatted with Prettier, and the `Lint` job checks the format.** Twelve of the
   sixteen files did not match `.prettierrc.json`, and no job ran `format:check`. The files now match. The change
   moves line breaks and nothing else: a bundle built from the formatted tree and the committed bundle have the
   same tokens (the sha256 of each, with all whitespace removed, is equal). `tsc --noEmit` is clean and the 475 unit tests pass.
-  The committed `plugin/bundle/index.mjs` is not rebuilt, because the behaviour is the same. The job `Lint` has a
+  The committed `plugin/bundle/index.mjs` was rebuilt after this change (see "CI proves that the committed plugin bundle"
+  above); the behaviour is the same. The job `Lint` has a
   new step, `bun run format:check`. The new line breaks change the line count of the sources from 10857 to 10848,
   so the generated reports in `docs/architecture` are regenerated with `repo-tools` 2.3.0 and `OVERVIEW.md` states 10848.
 

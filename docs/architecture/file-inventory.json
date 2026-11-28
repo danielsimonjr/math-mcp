@@ -1,23 +1,23 @@
 {
-  "totalFiles": 39,
+  "totalFiles": 40,
   "byDisposition": {
     "reachable": 14,
     "build-entry": 1,
     "test-only": 0,
     "orphan": 1,
     "test": 18,
-    "tool": 5,
+    "tool": 6,
     "config": 0,
     "bench": 0,
     "example": 0
   },
   "byArea": {
-    "tools": 5,
+    "tools": 6,
     "src": 16,
     "tests": 18
   },
   "byPackage": {
-    "(root)": 23,
+    "(root)": 24,
     "@danielsimonjr/math-mcp": 16
   },
   "files": [
@@ -26,7 +26,14 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 70
+      "loc": 76
+    },
+    {
+      "file": "scripts/check-bundle-content.mjs",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 96
     },
     {
       "file": "scripts/check-dependencies.js",

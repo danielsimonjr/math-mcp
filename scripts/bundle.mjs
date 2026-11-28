@@ -4,6 +4,12 @@ import { join } from "node:path";
 
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
+// Output root for the bundle and the staged WASM. The default is the committed plugin folder.
+// The bundle content check sets BUNDLE_OUT_ROOT to a temporary folder, so it never writes the
+// committed files.
+const OUT_ROOT = process.env.BUNDLE_OUT_ROOT || "plugin";
+const OUT_DIR = join(OUT_ROOT, "bundle");
+
 // ESM banner shim: bundled CJS deps need require/__filename/__dirname.
 const banner =
   "import { createRequire as __createRequire } from 'node:module';" +
@@ -22,13 +28,13 @@ await build({
   target: "node20",
   format: "esm",
   banner: { js: banner },
-  outfile: "plugin/bundle/index.mjs",
+  outfile: join(OUT_DIR, "index.mjs"),
   // The version the server reports is INJECTED. The bundle no longer sits beside a
   // package.json, so reading one at runtime is not an option.
   define: { __PKG_VERSION__: JSON.stringify(pkg.version) },
   logLevel: "warning",
 });
-console.log(`bundled -> plugin/bundle/index.mjs (version ${pkg.version})`);
+console.log(`bundled -> ${join(OUT_DIR, "index.mjs")} (version ${pkg.version})`);
 
 // The WASM binary is a DATA FILE, so esbuild does not follow it and bundling silently
 // breaks how MathTS finds it.
@@ -52,7 +58,7 @@ console.log(`bundled -> plugin/bundle/index.mjs (version ${pkg.version})`);
 const WASM_SRC = join(
   "node_modules", "@danielsimonjr", "mathts-functions", "dist", "wasm",
 );
-const WASM_OUT = join("plugin", "bundle", "wasm");
+const WASM_OUT = join(OUT_DIR, "wasm");
 const WASM_FILES = ["mathts-as.wasm", "wasm-manifest.json"];
 
 const missing = WASM_FILES.filter((f) => !existsSync(join(WASM_SRC, f)));
