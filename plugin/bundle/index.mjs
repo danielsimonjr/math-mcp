@@ -37738,10 +37738,7 @@ var logger = {
 };
 
 // src/shared/constants.ts
-var DEFAULT_OPERATION_TIMEOUT = parseInt(
-  process.env.OPERATION_TIMEOUT || "30000",
-  10
-);
+var DEFAULT_OPERATION_TIMEOUT = parseInt(process.env.OPERATION_TIMEOUT || "30000", 10);
 var PERF_TRACKING_ENABLED = process.env.DISABLE_PERF_TRACKING !== "true";
 var PERF_LOGGING_ENABLED = process.env.ENABLE_PERF_LOGGING === "true";
 
@@ -37795,10 +37792,7 @@ var PerformanceTracker = class {
    */
   recordOperation(operation, durationMs) {
     this.operationCounts.set(operation, (this.operationCounts.get(operation) || 0) + 1);
-    this.operationTimes.set(
-      operation,
-      (this.operationTimes.get(operation) || 0) + durationMs
-    );
+    this.operationTimes.set(operation, (this.operationTimes.get(operation) || 0) + durationMs);
   }
   /**
    * Gets statistics for a specific operation.
@@ -38143,10 +38137,7 @@ var RateLimiter = class {
 async function withRateLimit(limiter, fn) {
   if (!limiter.allowRequest()) {
     const stats = limiter.getStats();
-    throw new RateLimitError(
-      "Rate limit exceeded. Please try again later.",
-      stats
-    );
+    throw new RateLimitError("Rate limit exceeded. Please try again later.", stats);
   }
   limiter.startRequest();
   try {
@@ -125249,9 +125240,7 @@ function validateVariableName(variableName, context2) {
     throw new ValidationError(`${context2} must start with a letter or underscore`);
   }
   if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(trimmed)) {
-    throw new ValidationError(
-      `${context2} can only contain letters, numbers, and underscores`
-    );
+    throw new ValidationError(`${context2} can only contain letters, numbers, and underscores`);
   }
   return trimmed;
 }
@@ -125417,7 +125406,12 @@ function errorResponse(error2) {
   const errorMessage = error2 instanceof Error ? error2.message : String(error2);
   const errorName = error2 instanceof MathMCPError ? error2.name : "Error";
   return {
-    content: [{ type: "text", text: JSON.stringify({ error: errorMessage, errorType: errorName }, null, 2) }],
+    content: [
+      {
+        type: "text",
+        text: JSON.stringify({ error: errorMessage, errorType: errorName }, null, 2)
+      }
+    ],
     isError: true
   };
 }
@@ -125498,7 +125492,10 @@ function safeEvaluate(expression, scope) {
 }
 async function handleEvaluate(args) {
   return executeHandler(
-    { operationName: "evaluate", logContext: { expression: args.expression, hasScope: !!args.scope } },
+    {
+      operationName: "evaluate",
+      logContext: { expression: args.expression, hasScope: !!args.scope }
+    },
     async () => {
       const expr = validateExpression(args.expression, "expression");
       const scope = args.scope ? validateScope(args.scope, "scope") : {};
@@ -125527,7 +125524,10 @@ async function handleSimplify(args) {
 }
 async function handleDerivative(args) {
   return executeHandler(
-    { operationName: "derivative", logContext: { expression: args.expression, variable: args.variable } },
+    {
+      operationName: "derivative",
+      logContext: { expression: args.expression, variable: args.variable }
+    },
     async () => {
       const expr = validateExpression(args.expression, "expression");
       const varName = validateVariableName(args.variable, "variable");
@@ -125684,7 +125684,10 @@ async function handleMatrixOperations(args) {
         validateMatrix(safeJsonParse(args.matrix_a, "matrix_a"), "matrix_a"),
         "matrix_a"
       );
-      const matrixB = args.matrix_b ? validateMatrixSize(validateMatrix(safeJsonParse(args.matrix_b, "matrix_b"), "matrix_b"), "matrix_b") : void 0;
+      const matrixB = args.matrix_b ? validateMatrixSize(
+        validateMatrix(safeJsonParse(args.matrix_b, "matrix_b"), "matrix_b"),
+        "matrix_b"
+      ) : void 0;
       const result = matrixOps[op](matrixA, matrixB);
       return successResponse(math_engine_default.format(result));
     }
@@ -125725,7 +125728,10 @@ var UNIT_PATTERNS = {
 };
 async function handleUnitConversion(args) {
   return executeHandler(
-    { operationName: "unit_conversion", logContext: { value: args.value, targetUnit: args.target_unit } },
+    {
+      operationName: "unit_conversion",
+      logContext: { value: args.value, targetUnit: args.target_unit }
+    },
     async () => {
       if (typeof args.value !== "string" || !args.value.trim()) {
         throw new ValidationError("value must be a non-empty string");
@@ -125751,7 +125757,9 @@ async function handleUnitConversion(args) {
         throw new ValidationError("value has mismatched parentheses");
       }
       if (openParens > UNIT_LIMITS.parens) {
-        throw new ValidationError(`value has too many nested expressions (max ${UNIT_LIMITS.parens})`);
+        throw new ValidationError(
+          `value has too many nested expressions (max ${UNIT_LIMITS.parens})`
+        );
       }
       const result = await withTimeout(
         Promise.resolve(math_engine_default.unit(args.value).to(args.target_unit)),
