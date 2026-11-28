@@ -3,9 +3,9 @@
     "name": "math-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 39,
+    "totalFiles": 42,
     "totalModules": 3,
-    "totalExports": 89
+    "totalExports": 91
   },
   "modules": {
     "tools": {
@@ -276,6 +276,7 @@
         "nodeDependencies": [],
         "internalDependencies": [],
         "exports": [
+          "parseOperationTimeout",
           "DEFAULT_OPERATION_TIMEOUT",
           "PERF_TRACKING_ENABLED",
           "PERF_LOGGING_ENABLED"
@@ -402,7 +403,7 @@
           {
             "file": "src/utils.ts",
             "imports": [
-              "withTimeout",
+              "runWithTimeout",
               "DEFAULT_OPERATION_TIMEOUT"
             ],
             "typeOnly": false
@@ -446,7 +447,9 @@
       },
       "src/utils.ts": {
         "externalDependencies": [],
-        "nodeDependencies": [],
+        "nodeDependencies": [
+          "node:vm"
+        ],
         "internalDependencies": [
           {
             "file": "src/errors.ts",
@@ -489,6 +492,7 @@
           "LogLevel",
           "DEFAULT_OPERATION_TIMEOUT",
           "withTimeout",
+          "runWithTimeout",
           "perfTracker",
           "getPackageVersion",
           "formatNumber",
@@ -651,6 +655,38 @@
         ],
         "exports": []
       },
+      "test/unit/engine-timeout-real.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/tool-handlers.ts",
+            "imports": [
+              "*"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "test/unit/engine-timeout.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/tool-handlers.ts",
+            "imports": [
+              "*"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/unit/errors.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -800,6 +836,25 @@
         ],
         "exports": []
       },
+      "test/unit/shared/operation-timeout.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:vm"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/shared/constants.ts",
+            "imports": [
+              "parseOperationTimeout",
+              "*"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/unit/solver.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -907,11 +962,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 39,
-    "totalSourceFiles": 39,
+    "totalTypeScriptFiles": 42,
+    "totalSourceFiles": 42,
     "totalModules": 3,
-    "totalLinesOfCode": 10939,
-    "totalExports": 89,
+    "totalLinesOfCode": 11202,
+    "totalExports": 91,
     "entryRoots": 1,
     "reachableFiles": 15,
     "dormantFiles": 0,
@@ -929,7 +984,7 @@
     "typeOnlyFilesInCycles": 0,
     "totalClasses": 9,
     "totalInterfaces": 5,
-    "totalFunctions": 47,
+    "totalFunctions": 49,
     "totalTypeGuards": 1,
     "totalEnums": 1,
     "totalConstants": 20,

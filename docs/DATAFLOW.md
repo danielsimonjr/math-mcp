@@ -1,5 +1,7 @@
 # Math MCP Server - Data Flow Guide
 
+> This file is hand-written and lives in `docs/`, outside `docs/architecture/`. No doc gate reads it. Each signature was compared with the declarations that `tsc --declaration` emits from `src/`.
+
 Documentation of data flow patterns, request lifecycle, and processing pipelines in the Math MCP Server.
 
 ## Table of Contents
@@ -82,7 +84,7 @@ Complete lifecycle of an MCP request from client to response:
 | 6 | tool-handlers.ts, handler-utils.ts | Format result for MCP response |
 | 7 | MCP SDK | Send response over stdio |
 
-There is no acceleration/tier-routing stage — MathTS performs the computation directly, and large-input protection is enforced entirely by the size limits checked at stage 4 (`src/validation.ts`), not by timeouts or a fallback chain (synchronous JS can't be interrupted mid-operation).
+There is no acceleration/tier-routing stage — MathTS performs the computation directly, and large-input protection is enforced entirely by the size limits checked at stage 4 (`src/validation.ts`), not by a fallback chain. The evaluate, simplify, derivative and unit_conversion engine calls also run under `runWithTimeout` (`src/utils.ts`), which stops synchronous JavaScript after `OPERATION_TIMEOUT` ms. A native call inside the engine is not bounded.
 
 ---
 
@@ -171,7 +173,7 @@ Request: matrix_operations("multiply", matrixA, matrixB)
          └──────────────────┘
 ```
 
-Note: large dense matrices run slower under MathTS's JS matrix multiply than the old WASM path did; there is no acceleration tier to fall back to. Size limits (`MAX_MATRIX_SIZE`, default 1000x1000) bound the input rather than a timeout.
+Note: large dense matrices run slower under MathTS's JS matrix multiply than the old WASM path did; there is no acceleration tier to fall back to. Size limits (`MAX_MATRIX_SIZE`, default 1000x1000) bound the input. `handleMatrixOperations` has no timeout.
 
 ### Statistics Flow
 
@@ -333,49 +335,17 @@ interface CacheStats {
 
 ## Metrics Flow
 
-How metrics are collected and exposed:
+`telemetry/metrics.ts` declares the custom series and registers them with one Prometheus registry. `telemetry/server.ts` serves the registry at `GET /metrics` when `ENABLE_TELEMETRY=true`.
+
+No code in `src/` records a value into a custom series. No file calls the `metrics.ts` functions `recordOperation`, `recordError`, `recordCacheOperation`, `recordRateLimitHit` or `recordInputSize`. The `perfTracker.recordOperation` calls in `handler-utils.ts` go to the in-process tracker of `utils.ts` (the flow below), not to Prometheus. A scrape therefore shows the custom series at zero or empty. Only the default process metrics (`promClient.collectDefaultMetrics`) change.
+
+`handler-utils.ts` `executeHandler` records each duration in `perfTracker` (`utils.ts`), not in Prometheus. `index.ts` logs the `perfTracker` statistics every 5 minutes when `ENABLE_PERF_LOGGING=true`.
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                       METRICS FLOW                                  │
-└─────────────────────────────────────────────────────────────────────┘
+Operation ──▶ executeHandler ──▶ perfTracker.recordOperation ──▶ log (every 5 min)
 
-Operation Execution
-        │
-        ├──────────────────────────────────────────┐
-        │                                          │
-        ▼                                          ▼
-┌──────────────────┐                    ┌──────────────────┐
-│ Record Duration  │                    │ Record Counter   │
-│ (Histogram)      │                    │ (success/error)  │
-└────────┬─────────┘                    └────────┬─────────┘
-         │                                       │
-         └───────────────┬───────────────────────┘
-                         │
-                         ▼
-              ┌──────────────────┐
-              │ Prometheus       │
-              │ Registry         │
-              │                  │
-              │ • Histograms     │
-              │ • Counters       │
-              │ • Gauges         │
-              └────────┬─────────┘
-                       │
-         ┌─────────────┴─────────────┐
-         ▼                           ▼
-┌──────────────────┐      ┌──────────────────┐
-│ GET /metrics     │      │ GET /health      │
-│ (Prometheus fmt) │      │ (JSON status)    │
-└──────────────────┘      └──────────────────┘
-
-
-Periodic Updates:
-
-┌──────────────────┐     ┌──────────────────┐
-│ Cache Stats      │────▶│ Update cache     │
-│                  │     │ gauges           │
-└──────────────────┘     └──────────────────┘
+Prometheus registry ──▶ GET /metrics   (custom series stay at zero)
+health.ts           ──▶ GET /health, /health/live, /health/ready
 ```
 
 ---

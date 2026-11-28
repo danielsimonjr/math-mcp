@@ -26,25 +26,25 @@ src/
 ├── expression-cache.ts  Cache of compiled expressions
 ├── errors.ts            Error classes
 ├── health.ts            Health checks for the telemetry server
-├── utils.ts             withTimeout, performance tracker, package version
+├── utils.ts             withTimeout, runWithTimeout, performance tracker, package version
 ├── shared/              constants.ts, logger.ts
 └── telemetry/           metrics.ts (prom-client), server.ts (HTTP /metrics and /health)
-test/                    15 vitest files (security/, unit/) and 3 direct-run drivers
+test/                    18 vitest files (security/, unit/) and 3 direct-run drivers
 scripts/ · tools/        Build, guard and graph scripts
 plugin/                  Plugin manifest, MCP configuration, bundle and skill
 ```
 
 ## Size
 
-`repo-tools map` counts 39 source files and 10,939 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
+`repo-tools map` counts 42 files and 11,202 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
 
 | Area | Files | Meaning |
 |---|---|---|
 | `src` | 15 | The files under `src/` |
-| `tests` | 18 | The 15 vitest `*.test.ts` files and the 3 `.js` drivers in `test/` |
+| `tests` | 21 | The 18 vitest `*.test.ts` files and the 3 `.js` drivers in `test/` |
 | `tools` | 6 | The 5 files in `scripts/` and `tools/generate-dependency-graph.ts` |
 
-The 15 files under `src/` hold 3,638 lines. The count comes from `file-inventory.json` (the `loc` of each file under `src/`). No `repo-tools` metric records the count.
+The 15 files under `src/` hold 3,703 lines. The count comes from `file-inventory.json` (the `loc` of each file under `src/`). No `repo-tools` metric records the count.
 
 ## Reading the generated reports
 
@@ -54,7 +54,7 @@ No file in `src/` is an orphan.
 
 - **The three drivers in `test/` run by direct execution.** The npm scripts `test`, `test:correctness` and `test:mcp` start them. A static import analysis cannot see a script entry. `repo-tools map` reads the `test/` folder as tests and does not list the drivers as orphans.
 
-`repo-tools map` reports no orphan and no file with no importer. Each of the 39 files has an importer or a known role.
+`repo-tools map` reports no orphan and no file with no importer. Each of the 42 files has an importer or a known role.
 
 ## Verification
 
@@ -63,9 +63,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalFiles | 39 | file-inventory.json |
-| totalTypeScriptFiles | 39 | dependency-graph.json |
-| totalLinesOfCode | 10939 | dependency-graph.json |
+| totalFiles | 42 | file-inventory.json |
+| totalTypeScriptFiles | 42 | dependency-graph.json |
+| totalLinesOfCode | 11202 | dependency-graph.json |
 | entryRoots | 1 | dependency-graph.json |
 | orphanedFiles | 0 | dependency-graph.json |
 | noImporterFileCount | 0 | unused-analysis.json |

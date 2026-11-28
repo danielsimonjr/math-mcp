@@ -284,7 +284,7 @@
           {
             "file": "./utils.js",
             "imports": [
-              "withTimeout",
+              "runWithTimeout",
               "DEFAULT_OPERATION_TIMEOUT"
             ]
           },
@@ -340,7 +340,14 @@
       "src/utils.ts": {
         "description": "This module provides common utility functions including:",
         "externalDependencies": [],
-        "nodeDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "vm",
+            "imports": [
+              "default"
+            ]
+          }
+        ],
         "internalDependencies": [
           {
             "file": "./errors.js",
@@ -381,6 +388,7 @@
           "LogLevel",
           "DEFAULT_OPERATION_TIMEOUT",
           "withTimeout",
+          "runWithTimeout",
           "perfTracker",
           "getPackageVersion",
           "formatNumber",
@@ -392,6 +400,7 @@
         ],
         "functions": [
           "withTimeout",
+          "runWithTimeout",
           "getPackageVersion",
           "formatNumber",
           "isPlainObject"
@@ -501,9 +510,13 @@
         "internalDependencies": [],
         "workspaceDependencies": [],
         "exports": [
+          "parseOperationTimeout",
           "DEFAULT_OPERATION_TIMEOUT",
           "PERF_TRACKING_ENABLED",
           "PERF_LOGGING_ENABLED"
+        ],
+        "functions": [
+          "parseOperationTimeout"
         ],
         "constants": [
           "DEFAULT_OPERATION_TIMEOUT",

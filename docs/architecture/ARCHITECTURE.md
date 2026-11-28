@@ -23,7 +23,7 @@ Each file imports only files in a lower layer. The graph has no circular depende
 2. `callTool` in `register-tools.ts` runs `withRateLimit(globalRateLimiter, () => withErrorHandling(handler, args))`. The rate limiter throws a `RateLimitError` before the handler runs. The error is outside `withErrorHandling`, so the error leaves the tool callback and the MCP SDK handles the error.
 3. The handler in `tool-handlers.ts` validates the input with `validation.ts`. The size limits are the `LIMITS` constants in that file.
 4. `handleEvaluate` and `handleSolve` compile an expression through `expression-cache.ts`.
-5. `math-engine.ts` supplies the MathTS engine that performs the operation. The engine call is synchronous. `handleEvaluate`, `handleSimplify`, `handleDerivative` and `handleUnitConversion` pass the finished result to `withTimeout`. The engine call ends before `withTimeout` starts, so the timeout does not bound the call.
+5. `math-engine.ts` supplies the MathTS engine that performs the operation. The engine call is synchronous. `handleEvaluate`, `handleSimplify`, `handleDerivative` and `handleUnitConversion` run the engine call through `runWithTimeout` (`utils.ts`). `runWithTimeout` uses `vm.runInContext` with the `timeout` option, so V8 stops the call after `OPERATION_TIMEOUT` ms. The result is formatted inside the same bound. The bound covers synchronous JavaScript only: a native call runs to its end first (measured: 3250 ms under a 50 ms bound), and the event loop stays blocked until the call stops. `OPERATION_TIMEOUT` must be an integer from 1 to 2^32 - 1; any other value stops the server at startup. `handleSolve`, `handleMatrixOperations` and `handleStatistics` have no timeout.
 6. `withErrorHandling` turns an error that a handler throws into an MCP response with `isError: true`. A successful result returns through `successResponse` in `handler-utils.ts`.
 
 ## Key design decisions
@@ -37,7 +37,7 @@ Each file imports only files in a lower layer. The graph has no circular depende
 ### Size limits guard large inputs
 
 **Decision:** `validation.ts` limits the size of matrices, arrays and expressions.
-**Rationale:** Synchronous JavaScript cannot stop in the middle of a calculation. No timer fires while an engine call runs, so `withTimeout` does not bound the four handlers that use it. A size limit stops the work before the work starts.
+**Rationale:** A size limit stops the work before the work starts. The operation timeout stops a long call in four handlers, but only after the call has blocked the event loop for the full timeout.
 **Trade-offs:** A valid input above a limit fails. An input below the limits can still run for a long time.
 
 ### Opt-in telemetry
@@ -61,6 +61,6 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 |---|---|---|
 | runtimeCircularDeps | 0 | dependency-graph.json |
 | typeOnlyCircularDeps | 0 | dependency-graph.json |
-| totalExports | 89 | dependency-graph.json |
+| totalExports | 91 | dependency-graph.json |
 | reachableFiles | 15 | dependency-graph.json |
 | unusedExportsCount | 14 | unused-analysis.json |

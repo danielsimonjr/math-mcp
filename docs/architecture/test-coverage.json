@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 15,
-    "totalTestFiles": 15,
+    "totalTestFiles": 18,
     "testedCount": 11,
     "untestedCount": 4,
     "coveragePercent": "73.3",
@@ -53,6 +53,8 @@
       "test/security/dos.test.ts",
       "test/security/fuzzing.test.ts",
       "test/security/injection.test.ts",
+      "test/unit/engine-timeout-real.test.ts",
+      "test/unit/engine-timeout.test.ts",
       "test/unit/handler-utils.test.ts",
       "test/unit/solver.test.ts"
     ],
@@ -67,7 +69,8 @@
     ],
     "src/register-tools.ts": [],
     "src/shared/constants.ts": [
-      "test/unit/shared/constants.test.ts"
+      "test/unit/shared/constants.test.ts",
+      "test/unit/shared/operation-timeout.test.ts"
     ],
     "src/shared/logger.ts": [
       "test/security/dos.test.ts",
@@ -83,6 +86,8 @@
       "test/security/dos.test.ts",
       "test/security/fuzzing.test.ts",
       "test/security/injection.test.ts",
+      "test/unit/engine-timeout-real.test.ts",
+      "test/unit/engine-timeout.test.ts",
       "test/unit/solver.test.ts"
     ],
     "src/utils.ts": [
@@ -114,6 +119,14 @@
       "src/tool-handlers.ts",
       "src/handler-utils.ts"
     ],
+    "test/unit/engine-timeout-real.test.ts": [
+      "src/tool-handlers.ts",
+      "src/handler-utils.ts"
+    ],
+    "test/unit/engine-timeout.test.ts": [
+      "src/tool-handlers.ts",
+      "src/handler-utils.ts"
+    ],
     "test/unit/errors.test.ts": [
       "src/errors.ts"
     ],
@@ -136,6 +149,9 @@
     ],
     "test/unit/shared/logger.test.ts": [
       "src/shared/logger.ts"
+    ],
+    "test/unit/shared/operation-timeout.test.ts": [
+      "src/shared/constants.ts"
     ],
     "test/unit/solver.test.ts": [
       "src/tool-handlers.ts",
