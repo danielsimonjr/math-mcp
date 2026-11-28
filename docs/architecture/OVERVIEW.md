@@ -40,11 +40,11 @@ plugin/                  Plugin manifest, MCP configuration, bundle and skill
 
 | Area | Files | Meaning |
 |---|---|---|
-| `src` | 19 | 16 files under `src/` and the 3 `.js` drivers in `test/`. The area classifier puts the drivers in `src`. |
-| `tests` | 15 | The vitest `*.test.ts` files |
-| `tools` | 5 | The files in `scripts/` and `tools/generate-dependency-graph.ts` |
+| `src` | 15 | The files under `src/` |
+| `tests` | 18 | The 15 vitest `*.test.ts` files and the 3 `.js` drivers in `test/` |
+| `tools` | 6 | The 5 files in `scripts/` and `tools/generate-dependency-graph.ts` |
 
-The 16 files under `src/` hold 3,658 lines. The count comes from `file-inventory.json` (the `loc` of each file under `src/`). No `repo-tools` metric records the count.
+The 15 files under `src/` hold 3,638 lines. The count comes from `file-inventory.json` (the `loc` of each file under `src/`). No `repo-tools` metric records the count.
 
 ## Reading the generated reports
 

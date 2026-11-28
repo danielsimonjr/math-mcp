@@ -147,7 +147,7 @@ by **size limits** in `src/validation.ts`, not by timeouts or a fallback chain.
 - `src/rate-limiter.ts` - Token bucket rate limiting
 - `src/expression-cache.ts` - Cache for parsed/evaluated expressions
 - `src/health.ts` - Health check system (Kubernetes-compatible probes)
-- `src/errors.ts` - Error types. (`src/types.ts` is an empty module that no file imports.)
+- `src/errors.ts` - Error types
 - `src/shared/` - `constants.ts`, `logger.ts` (LOG_LEVEL-driven)
 
 ### Telemetry (`src/telemetry/`)

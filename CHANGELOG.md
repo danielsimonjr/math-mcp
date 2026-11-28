@@ -9,7 +9,7 @@ Documentation in reverse chronological order (latest first).
 
 ### Removed
 
-- **`src/types.ts`.** The module was empty (`export {};`) and no file imported it. The plugin bundle does not change. The architecture reports are regenerated: 39 source files, no orphan.
+- **`src/types.ts`.** The module was empty (`export {};`) and no file imported it. The plugin bundle does not change. The architecture reports are regenerated: 39 source files, no orphan. The README tree, `CLAUDE.md` and the `OVERVIEW.md` size table no longer name the file; the area table now matches `file-inventory.json` (src 15, tests 18, tools 6).
 
 ### Added
 
