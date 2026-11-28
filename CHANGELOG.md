@@ -7,6 +7,10 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Documentation
+
+- **docs/COMPONENTS.md and docs/DATAFLOW.md match `src/`.** Each `function` signature in COMPONENTS.md now equals the declaration that `tsc --declaration` emits (22 of 22; before: 11 of 19). Removed claims with no code: `WasmError`, the WASM health check and the `wasm` key of `HealthResponse`. `ToolResponse` is the SDK type `CallToolResult` from `@modelcontextprotocol/server`. The `utils.ts` export list includes `isPlainObject`. The metrics table lists all ten series. Both files now state that no code in `src/` records a value into a custom Prometheus series, so each custom series stays at zero; DATAFLOW.md no longer shows a metrics flow that does not exist. Both files stay in `docs/` with a note that no doc gate reads them.
+
 ### Added
 
 - **CI proves that the committed plugin bundle equals a fresh build.** `scripts/check-bundle-content.mjs` (`bun run check:bundle-content`) builds `scripts/bundle.mjs` into a temporary folder and compares every file with `plugin/bundle/`; a mismatch names the first differing file, byte and line. The `Lint` job runs it on Ubuntu for `pull_request` and `push`. `scripts/bundle.mjs` takes its output folder from `BUNDLE_OUT_ROOT` (default `plugin`), and `.gitattributes` keeps `plugin/bundle/` byte-exact on Windows checkouts. The committed bundle had gone stale after the Prettier change below, so it is rebuilt: only line breaks differ, and the sha256 of each file with all whitespace removed is equal.
