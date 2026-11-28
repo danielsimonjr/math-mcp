@@ -152,7 +152,7 @@ The codebase is organized into the following modules:
 | `./math-engine.js` | `default` | Import |
 | `./validation.js` | `validateExpression, validateScope, validateVariableName, validateMatrix, validateSquareMatrix, validateMatrixSize, validateMatrixCompatibility, validateNumberArray, validateArrayLength, validateEnum, safeJsonParse` | Import |
 | `./errors.js` | `ValidationError` | Import |
-| `./utils.js` | `withTimeout, DEFAULT_OPERATION_TIMEOUT` | Import |
+| `./utils.js` | `runWithTimeout, DEFAULT_OPERATION_TIMEOUT` | Import |
 | `./expression-cache.js` | `getCachedExpression` | Import |
 | `./handler-utils.js` | `executeHandler, successResponse, ToolResponse` | Import |
 | `./handler-utils.js` | `ToolResponse, withErrorHandling` | Re-export |
@@ -169,6 +169,11 @@ The codebase is organized into the following modules:
 
 ### `src/utils.ts` - This module provides common utility functions including:
 
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `vm` | `default` |
+
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
@@ -179,7 +184,7 @@ The codebase is organized into the following modules:
 | `./shared/logger.js` | `LogLevel` | Re-export |
 
 **Exports:**
-- Functions: `withTimeout`, `getPackageVersion`, `formatNumber`, `isPlainObject`
+- Functions: `withTimeout`, `runWithTimeout`, `getPackageVersion`, `formatNumber`, `isPlainObject`
 - Constants: `DEFAULT_OPERATION_TIMEOUT`, `perfTracker`
 - Re-exports: `logger`, `LogLevel`
 
@@ -233,6 +238,7 @@ The codebase is organized into the following modules:
 ### `src/shared/constants.ts` - No dependencies)
 
 **Exports:**
+- Functions: `parseOperationTimeout`
 - Constants: `DEFAULT_OPERATION_TIMEOUT`, `PERF_TRACKING_ENABLED`, `PERF_LOGGING_ENABLED`
 
 ---
@@ -392,14 +398,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 40 |
+| Total Source Files | 43 |
 | Subsystems | 4 |
-| Total Lines of Code | 10950 |
-| Total Exports | 89 |
+| Total Lines of Code | 11213 |
+| Total Exports | 91 |
 | Total Re-exports | 4 |
 | Total Classes | 9 |
 | Total Interfaces | 5 |
-| Total Functions | 47 |
+| Total Functions | 49 |
 | Total Type Guards | 1 |
 | Total Enums | 1 |
 | Type-only Imports | 0 |

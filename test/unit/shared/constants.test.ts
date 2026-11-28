@@ -17,6 +17,15 @@ import {
   PERF_LOGGING_ENABLED
 } from '../../../src/shared/constants.js';
 
+/** Restore an env var; assigning undefined would store the string "undefined". */
+function restoreEnv(name: string, value: string | undefined): void {
+  if (value === undefined) {
+    delete process.env[name];
+  } else {
+    process.env[name] = value;
+  }
+}
+
 describe('shared/constants', () => {
   let originalTimeout: string | undefined;
   let originalPerfTracking: string | undefined;
@@ -29,9 +38,9 @@ describe('shared/constants', () => {
   });
 
   afterEach(() => {
-    process.env.OPERATION_TIMEOUT = originalTimeout;
-    process.env.DISABLE_PERF_TRACKING = originalPerfTracking;
-    process.env.ENABLE_PERF_LOGGING = originalPerfLogging;
+    restoreEnv('OPERATION_TIMEOUT', originalTimeout);
+    restoreEnv('DISABLE_PERF_TRACKING', originalPerfTracking);
+    restoreEnv('ENABLE_PERF_LOGGING', originalPerfLogging);
   });
 
   describe('DEFAULT_OPERATION_TIMEOUT', () => {

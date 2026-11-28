@@ -37583,6 +37583,9 @@ function toError(value) {
 // src/telemetry/server.ts
 import { createServer } from "http";
 
+// src/utils.ts
+import vm from "node:vm";
+
 // src/errors.ts
 var MathMCPError = class _MathMCPError extends Error {
   /**
@@ -37738,40 +37741,36 @@ var logger = {
 };
 
 // src/shared/constants.ts
-var DEFAULT_OPERATION_TIMEOUT = parseInt(process.env.OPERATION_TIMEOUT || "30000", 10);
+var MAX_VM_TIMEOUT_MS = 4294967295;
+function parseOperationTimeout(raw) {
+  if (raw === void 0 || raw === "") return 3e4;
+  const value = /^[0-9]+$/.test(raw) ? Number(raw) : NaN;
+  if (!Number.isSafeInteger(value) || value < 1 || value > MAX_VM_TIMEOUT_MS) {
+    throw new Error(
+      `OPERATION_TIMEOUT must be an integer from 1 to ${MAX_VM_TIMEOUT_MS} (milliseconds); got ${JSON.stringify(raw)}`
+    );
+  }
+  return value;
+}
+var DEFAULT_OPERATION_TIMEOUT = parseOperationTimeout(process.env.OPERATION_TIMEOUT);
 var PERF_TRACKING_ENABLED = process.env.DISABLE_PERF_TRACKING !== "true";
 var PERF_LOGGING_ENABLED = process.env.ENABLE_PERF_LOGGING === "true";
 
 // src/utils.ts
 var DEFAULT_OPERATION_TIMEOUT2 = DEFAULT_OPERATION_TIMEOUT;
-async function withTimeout(promise, timeoutMs, operationName, abortFn) {
-  let timeoutHandle;
-  let timedOut = false;
-  const timeoutPromise = new Promise((_, reject) => {
-    timeoutHandle = setTimeout(() => {
-      timedOut = true;
-      const name254 = operationName ? ` (${operationName})` : "";
-      if (abortFn) {
-        try {
-          abortFn();
-        } catch (err) {
-          logger.warn("withTimeout abortFn threw", {
-            operation: operationName,
-            error: err instanceof Error ? err.message : String(err)
-          });
-        }
-      }
-      reject(new TimeoutError(`Operation${name254} exceeded timeout of ${timeoutMs}ms`));
-    }, timeoutMs);
-  });
+var boundedContext = vm.createContext({ run: () => void 0 });
+function runWithTimeout(fn, timeoutMs, operationName) {
+  boundedContext.run = fn;
   try {
-    return await Promise.race([promise, timeoutPromise]);
+    return vm.runInContext("run()", boundedContext, { timeout: timeoutMs });
   } catch (err) {
-    if (!timedOut && abortFn) {
+    if (err?.code === "ERR_SCRIPT_EXECUTION_TIMEOUT") {
+      const name254 = operationName ? ` (${operationName})` : "";
+      throw new TimeoutError(`Operation${name254} exceeded timeout of ${timeoutMs}ms`);
     }
     throw err;
   } finally {
-    clearTimeout(timeoutHandle);
+    boundedContext.run = () => void 0;
   }
 }
 var PerformanceTracker = class {
@@ -125499,12 +125498,12 @@ async function handleEvaluate(args) {
     async () => {
       const expr = validateExpression(args.expression, "expression");
       const scope = args.scope ? validateScope(args.scope, "scope") : {};
-      const result = await withTimeout(
-        Promise.resolve(safeEvaluate(expr, scope)),
+      const result = runWithTimeout(
+        () => math_engine_default.format(safeEvaluate(expr, scope)),
         DEFAULT_OPERATION_TIMEOUT2,
         "evaluate"
       );
-      return successResponse(math_engine_default.format(result));
+      return successResponse(result);
     }
   );
 }
@@ -125513,12 +125512,12 @@ async function handleSimplify(args) {
     { operationName: "simplify", logContext: { expression: args.expression } },
     async () => {
       const expr = validateExpression(args.expression, "expression");
-      const simplified = await withTimeout(
-        Promise.resolve(args.rules ? math_engine_default.simplify(expr, args.rules) : math_engine_default.simplify(expr)),
+      const simplified = runWithTimeout(
+        () => (args.rules ? math_engine_default.simplify(expr, args.rules) : math_engine_default.simplify(expr)).toString(),
         DEFAULT_OPERATION_TIMEOUT2,
         "simplify"
       );
-      return successResponse(simplified.toString());
+      return successResponse(simplified);
     }
   );
 }
@@ -125531,12 +125530,12 @@ async function handleDerivative(args) {
     async () => {
       const expr = validateExpression(args.expression, "expression");
       const varName = validateVariableName(args.variable, "variable");
-      const result = await withTimeout(
-        Promise.resolve(math_engine_default.derivative(expr, varName)),
+      const result = runWithTimeout(
+        () => math_engine_default.derivative(expr, varName).toString(),
         DEFAULT_OPERATION_TIMEOUT2,
         "derivative"
       );
-      return successResponse(result.toString());
+      return successResponse(result);
     }
   );
 }
@@ -125761,12 +125760,12 @@ async function handleUnitConversion(args) {
           `value has too many nested expressions (max ${UNIT_LIMITS.parens})`
         );
       }
-      const result = await withTimeout(
-        Promise.resolve(math_engine_default.unit(args.value).to(args.target_unit)),
+      const result = runWithTimeout(
+        () => math_engine_default.unit(args.value).to(args.target_unit).toString(),
         DEFAULT_OPERATION_TIMEOUT2,
         "unit_conversion"
       );
-      return successResponse(result.toString());
+      return successResponse(result);
     }
   );
 }

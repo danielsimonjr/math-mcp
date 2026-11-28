@@ -84,7 +84,7 @@ Complete lifecycle of an MCP request from client to response:
 | 6 | tool-handlers.ts, handler-utils.ts | Format result for MCP response |
 | 7 | MCP SDK | Send response over stdio |
 
-There is no acceleration/tier-routing stage — MathTS performs the computation directly, and large-input protection is enforced entirely by the size limits checked at stage 4 (`src/validation.ts`), not by timeouts or a fallback chain (synchronous JS can't be interrupted mid-operation).
+There is no acceleration/tier-routing stage — MathTS performs the computation directly, and large-input protection is enforced entirely by the size limits checked at stage 4 (`src/validation.ts`), not by a fallback chain. The evaluate, simplify, derivative and unit_conversion engine calls also run under `runWithTimeout` (`src/utils.ts`), which stops synchronous JavaScript after `OPERATION_TIMEOUT` ms. A native call inside the engine is not bounded.
 
 ---
 
@@ -173,7 +173,7 @@ Request: matrix_operations("multiply", matrixA, matrixB)
          └──────────────────┘
 ```
 
-Note: large dense matrices run slower under MathTS's JS matrix multiply than the old WASM path did; there is no acceleration tier to fall back to. Size limits (`MAX_MATRIX_SIZE`, default 1000x1000) bound the input rather than a timeout.
+Note: large dense matrices run slower under MathTS's JS matrix multiply than the old WASM path did; there is no acceleration tier to fall back to. Size limits (`MAX_MATRIX_SIZE`, default 1000x1000) bound the input. `handleMatrixOperations` has no timeout.
 
 ### Statistics Flow
 

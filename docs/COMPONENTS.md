@@ -419,6 +419,7 @@ General utilities and logging.
 export { logger, LogLevel } from './shared/logger.js'; // deprecated re-export
 async function getPackageVersion(): Promise<string>
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, operationName?: string, abortFn?: () => void): Promise<T>
+function runWithTimeout<T>(fn: () => T, timeoutMs: number, operationName?: string): T
 function formatNumber(value: number, decimals?: number): string
 function isPlainObject(value: unknown): value is Record<string, unknown>
 const perfTracker: PerformanceTracker

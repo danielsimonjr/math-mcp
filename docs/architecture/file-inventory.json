@@ -1,11 +1,11 @@
 {
-  "totalFiles": 40,
+  "totalFiles": 43,
   "byDisposition": {
     "reachable": 14,
     "build-entry": 1,
     "test-only": 0,
     "orphan": 1,
-    "test": 18,
+    "test": 21,
     "tool": 6,
     "config": 0,
     "bench": 0,
@@ -14,10 +14,10 @@
   "byArea": {
     "tools": 6,
     "src": 16,
-    "tests": 18
+    "tests": 21
   },
   "byPackage": {
-    "(root)": 24,
+    "(root)": 27,
     "@danielsimonjr/math-mcp": 16
   },
   "files": [
@@ -117,7 +117,7 @@
       "package": "@danielsimonjr/math-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 39
+      "loc": 65
     },
     {
       "file": "src/shared/logger.ts",
@@ -159,7 +159,7 @@
       "package": "@danielsimonjr/math-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 290
+      "loc": 329
     },
     {
       "file": "src/validation.ts",
@@ -218,6 +218,20 @@
       "loc": 472
     },
     {
+      "file": "test/unit/engine-timeout-real.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 35
+    },
+    {
+      "file": "test/unit/engine-timeout.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 106
+    },
+    {
       "file": "test/unit/errors.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -257,7 +271,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 102
+      "loc": 111
     },
     {
       "file": "test/unit/shared/logger.test.ts",
@@ -265,6 +279,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 198
+    },
+    {
+      "file": "test/unit/shared/operation-timeout.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 48
     },
     {
       "file": "test/unit/solver.test.ts",
