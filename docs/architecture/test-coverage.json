@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 16,
-    "totalTestFiles": 15,
+    "totalTestFiles": 16,
     "testedCount": 11,
     "untestedCount": 5,
     "coveragePercent": "68.8",
@@ -54,6 +54,7 @@
       "test/security/dos.test.ts",
       "test/security/fuzzing.test.ts",
       "test/security/injection.test.ts",
+      "test/unit/engine-timeout.test.ts",
       "test/unit/handler-utils.test.ts",
       "test/unit/solver.test.ts"
     ],
@@ -84,6 +85,7 @@
       "test/security/dos.test.ts",
       "test/security/fuzzing.test.ts",
       "test/security/injection.test.ts",
+      "test/unit/engine-timeout.test.ts",
       "test/unit/solver.test.ts"
     ],
     "src/types.ts": [],
@@ -113,6 +115,10 @@
       "src/handler-utils.ts"
     ],
     "test/security/injection.test.ts": [
+      "src/tool-handlers.ts",
+      "src/handler-utils.ts"
+    ],
+    "test/unit/engine-timeout.test.ts": [
       "src/tool-handlers.ts",
       "src/handler-utils.ts"
     ],

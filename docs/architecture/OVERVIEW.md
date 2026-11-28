@@ -30,14 +30,14 @@ src/
 ├── types.ts             Empty module. No file imports the module.
 ├── shared/              constants.ts, logger.ts
 └── telemetry/           metrics.ts (prom-client), server.ts (HTTP /metrics and /health)
-test/                    15 vitest files (security/, unit/) and 3 direct-run drivers
+test/                    16 vitest files (security/, unit/) and 3 direct-run drivers
 scripts/ · tools/        Build, guard and graph scripts
 plugin/                  Plugin manifest, MCP configuration, bundle and skill
 ```
 
 ## Size
 
-`repo-tools map` counts 40 source files and 10,983 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
+`repo-tools map` counts 41 files and 11,089 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
 
 | Area | Files | Meaning |
 |---|---|---|
@@ -56,7 +56,7 @@ One file has no importer. A search of the repository confirms the result.
 - **`src/types.ts` has no importer and no export.** The module is empty. The docstring says the file holds shared interfaces. The file holds none. A person can delete the file, or can move shared interfaces into the file.
 - **The three drivers in `test/` run by direct execution.** The npm scripts `test`, `test:correctness` and `test:mcp` start them. A static import analysis cannot see a script entry. `repo-tools map` reads the `test/` folder as tests and does not list the drivers as orphans.
 
-`repo-tools map` reports `src/types.ts` as an orphan and as a file with no importer. The other 38 files have an importer or a known role.
+`repo-tools map` reports `src/types.ts` as an orphan and as a file with no importer. The other 39 files have an importer or a known role.
 
 ## Verification
 
@@ -65,9 +65,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalFiles | 40 | file-inventory.json |
-| totalTypeScriptFiles | 40 | dependency-graph.json |
-| totalLinesOfCode | 10983 | dependency-graph.json |
+| totalFiles | 41 | file-inventory.json |
+| totalTypeScriptFiles | 41 | dependency-graph.json |
+| totalLinesOfCode | 11089 | dependency-graph.json |
 | entryRoots | 1 | dependency-graph.json |
 | orphanedFiles | 1 | dependency-graph.json |
 | noImporterFileCount | 1 | unused-analysis.json |

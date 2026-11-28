@@ -1,11 +1,11 @@
 {
-  "totalFiles": 40,
+  "totalFiles": 41,
   "byDisposition": {
     "reachable": 14,
     "build-entry": 1,
     "test-only": 0,
     "orphan": 1,
-    "test": 18,
+    "test": 19,
     "tool": 6,
     "config": 0,
     "bench": 0,
@@ -14,10 +14,10 @@
   "byArea": {
     "tools": 6,
     "src": 16,
-    "tests": 18
+    "tests": 19
   },
   "byPackage": {
-    "(root)": 24,
+    "(root)": 25,
     "@danielsimonjr/math-mcp": 16
   },
   "files": [
@@ -216,6 +216,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 472
+    },
+    {
+      "file": "test/unit/engine-timeout.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 106
     },
     {
       "file": "test/unit/errors.test.ts",

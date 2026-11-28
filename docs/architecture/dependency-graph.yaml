@@ -2,7 +2,7 @@ metadata:
   name: wt-math-mcp-r044
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 40
+  totalFiles: 41
   totalModules: 3
   totalExports: 90
 modules:
@@ -469,6 +469,16 @@ modules:
             - handleSolve
           typeOnly: false
       exports: []
+    test/unit/engine-timeout.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/tool-handlers.ts
+          imports:
+            - '*'
+          typeOnly: false
+      exports: []
     test/unit/errors.test.ts:
       externalDependencies:
         - vitest
@@ -645,10 +655,10 @@ modules:
           typeOnly: false
       exports: []
 statistics:
-  totalTypeScriptFiles: 40
-  totalSourceFiles: 40
+  totalTypeScriptFiles: 41
+  totalSourceFiles: 41
   totalModules: 3
-  totalLinesOfCode: 10983
+  totalLinesOfCode: 11089
   totalExports: 90
   entryRoots: 1
   reachableFiles: 15

@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 40
+**Total files**: 41
 
 ## Disposition counts
 
@@ -18,26 +18,26 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 1 | A `src`-area file that is an entry root. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 1 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 18 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 19 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 6 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 0 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **40** | |
+| **Total** | **41** | |
 
 ## Per-area counts
 
 | Area | Files |
 | --- | --: |
 | `src` | 16 |
-| `tests` | 18 |
+| `tests` | 19 |
 | `tools` | 6 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 24 |
+| `(root)` | 25 |
 | `@danielsimonjr/math-mcp` | 16 |
 
 ## All files
@@ -72,6 +72,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/security/dos.test.ts` | (root) | tests | test | 490 |
 | `test/security/fuzzing.test.ts` | (root) | tests | test | 442 |
 | `test/security/injection.test.ts` | (root) | tests | test | 472 |
+| `test/unit/engine-timeout.test.ts` | (root) | tests | test | 106 |
 | `test/unit/errors.test.ts` | (root) | tests | test | 329 |
 | `test/unit/expression-cache.test.ts` | (root) | tests | test | 630 |
 | `test/unit/handler-utils.test.ts` | (root) | tests | test | 138 |
