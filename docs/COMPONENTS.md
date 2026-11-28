@@ -1,5 +1,7 @@
 # Math MCP Server - Component Reference
 
+> This file is hand-written and lives in `docs/`, outside `docs/architecture/`. No doc gate reads it. Each signature was compared with the declarations that `tsc --declaration` emits from `src/`.
+
 Comprehensive documentation of all components and modules in the Math MCP Server.
 
 ## Table of Contents
@@ -150,11 +152,10 @@ Shared utilities for tool handlers.
 
 **ToolResponse Type:**
 ```typescript
-interface ToolResponse {
-  content: Array<{ type: string; text: string }>;
-  isError: boolean;
-}
+type ToolResponse = CallToolResult; // from @modelcontextprotocol/sdk
 ```
+
+`successResponse` sets `isError: false`. `errorResponse` sets `isError: true` and puts `JSON.stringify({ error, errorType })` in `content[0].text`.
 
 ---
 
@@ -174,7 +175,6 @@ Error
     ├── ValidationError
     │   ├── SizeLimitError
     │   └── ComplexityError
-    ├── WasmError
     ├── TimeoutError
     └── RateLimitError
 ```
@@ -289,16 +289,16 @@ class LRUCache<T> {
   get(key: string): T | undefined
   set(key: string, value: T): void
   clear(): void
-  getStats(): CacheStats
+  getStats(): { size: number; maxSize: number; hits: number; misses: number; hitRate: number; }
 }
 ```
 
 **Exported Functions:**
 ```typescript
-const expressionCache: LRUCache<any>  // Default: 1000 entries
-function generateCacheKey(expression: string, scope?: object): string
-function getCachedExpression<T>(expr, computeFn, scope?): T
-function getCacheStats(): CacheStats
+const expressionCache: LRUCache<any>  // EXPRESSION_CACHE_SIZE, default 1000 entries
+function generateCacheKey(expression: string, scope?: Record<string, number>): string
+function getCachedExpression<T>(expression: string, computeFn: () => T, scope?: Record<string, number>): T
+function getCacheStats(): { size: number; maxSize: number; hits: number; misses: number; hitRate: number; }
 ```
 
 **Environment Variable:**
@@ -323,20 +323,28 @@ Prometheus metrics collection.
 | `math_mcp_operation_duration_seconds` | Histogram | operation, tier, status | Operation duration |
 | `math_mcp_operation_total` | Counter | operation, tier, status | Total operations |
 | `math_mcp_rate_limit_hits_total` | Counter | - | Rate limit hits |
+| `math_mcp_rate_limit_queue_total` | Counter | action | Queue actions |
 | `math_mcp_cache_operations_total` | Counter | type, result | Cache hit/miss |
+| `math_mcp_cache_size` | Gauge | type | Items in cache |
 | `math_mcp_errors_total` | Counter | type, operation | Error counts |
 | `math_mcp_input_size` | Histogram | type | Input sizes |
+| `math_mcp_active_connections` | Gauge | - | Active connections |
+| `math_mcp_requests_total` | Counter | tool, status | MCP requests |
+
+**No code in `src/` updates these series.** No file calls `recordOperation`, `recordError`, `recordCacheOperation`, `recordRateLimitHit` or `recordInputSize`, and no file uses `activeConnections`, `mcpRequests` or `rateLimitQueue`. Each custom series therefore stays at zero or empty. Only the default process metrics change.
 
 Also registers default Node.js process metrics (memory, CPU, event loop) via `promClient.collectDefaultMetrics`.
 
 **Helper Functions:**
 ```typescript
-function recordOperation(operation, tier, durationMs, status): void
-function recordError(errorType, operation): void
-function recordCacheOperation(type, hit, size?): void
+function recordOperation(operation: string, tier: string, durationMs: number, status: 'success' | 'error' | 'timeout'): void
+function recordError(errorType: string, operation: string): void
+function recordCacheOperation(type: string, hit: boolean, size?: number): void
 function recordRateLimitHit(): void
+function recordInputSize(type: string, size: number): void
 function getMetrics(): Promise<string>
-function getMetricsJSON(): Promise<MetricObject[]>
+function getMetricsJSON(): Promise<promClient.MetricObjectWithValues<promClient.MetricValue<string>>[]>
+function resetMetrics(): void
 ```
 
 ---
@@ -378,19 +386,17 @@ async function getReadiness(): Promise<boolean>
 ```
 
 **Health Checks:**
-- WASM module status (uses `fs.existsSync` to check for binding files under `../wasm/bindings/`; since the `wasm/` project was removed in v4, this check reports `warn`)
 - Rate limiter status
 - Memory usage
 
 **HealthResponse:**
 ```typescript
 interface HealthResponse {
-  status: 'healthy' | 'degraded' | 'unhealthy';
+  status: HealthStatus; // 'healthy' | 'degraded' | 'unhealthy'
   timestamp: string;
   version: string;
   uptime: number;
   checks: {
-    wasm: HealthCheck;
     rateLimit: HealthCheck;
     memory: HealthCheck;
   };
@@ -411,11 +417,12 @@ General utilities and logging.
 
 **Exported:**
 ```typescript
-const logger: Logger
+export { logger, LogLevel } from './shared/logger.js'; // deprecated re-export
 async function getPackageVersion(): Promise<string>
-async function withTimeout<T>(promise, timeoutMs, name): Promise<T>
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, operationName?: string, abortFn?: () => void): Promise<T>
+function formatNumber(value: number, decimals?: number): string
 const perfTracker: PerformanceTracker
-const DEFAULT_OPERATION_TIMEOUT: number  // 30000ms
+const DEFAULT_OPERATION_TIMEOUT: number  // OPERATION_TIMEOUT, default 30000 ms
 ```
 
 ---
