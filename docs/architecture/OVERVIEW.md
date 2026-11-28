@@ -37,7 +37,7 @@ plugin/                  Plugin manifest, MCP configuration, bundle and skill
 
 ## Size
 
-`repo-tools map` counts 40 source files and 10,950 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
+`repo-tools map` counts 40 source files and 10,983 lines. The map does not read `plugin/bundle/`. The bundle and the WASM binary are build output and are not in the count.
 
 | Area | Files | Meaning |
 |---|---|---|
@@ -67,7 +67,7 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 |---|---|---|
 | totalFiles | 40 | file-inventory.json |
 | totalTypeScriptFiles | 40 | dependency-graph.json |
-| totalLinesOfCode | 10950 | dependency-graph.json |
+| totalLinesOfCode | 10983 | dependency-graph.json |
 | entryRoots | 1 | dependency-graph.json |
 | orphanedFiles | 1 | dependency-graph.json |
 | noImporterFileCount | 1 | unused-analysis.json |

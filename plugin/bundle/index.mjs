@@ -37583,6 +37583,9 @@ function toError(value) {
 // src/telemetry/server.ts
 import { createServer } from "http";
 
+// src/utils.ts
+import vm from "node:vm";
+
 // src/errors.ts
 var MathMCPError = class _MathMCPError extends Error {
   /**
@@ -37744,34 +37747,19 @@ var PERF_LOGGING_ENABLED = process.env.ENABLE_PERF_LOGGING === "true";
 
 // src/utils.ts
 var DEFAULT_OPERATION_TIMEOUT2 = DEFAULT_OPERATION_TIMEOUT;
-async function withTimeout(promise, timeoutMs, operationName, abortFn) {
-  let timeoutHandle;
-  let timedOut = false;
-  const timeoutPromise = new Promise((_, reject) => {
-    timeoutHandle = setTimeout(() => {
-      timedOut = true;
-      const name254 = operationName ? ` (${operationName})` : "";
-      if (abortFn) {
-        try {
-          abortFn();
-        } catch (err) {
-          logger.warn("withTimeout abortFn threw", {
-            operation: operationName,
-            error: err instanceof Error ? err.message : String(err)
-          });
-        }
-      }
-      reject(new TimeoutError(`Operation${name254} exceeded timeout of ${timeoutMs}ms`));
-    }, timeoutMs);
-  });
+var boundedContext = vm.createContext({ run: () => void 0 });
+function runWithTimeout(fn, timeoutMs, operationName) {
+  boundedContext.run = fn;
   try {
-    return await Promise.race([promise, timeoutPromise]);
+    return vm.runInContext("run()", boundedContext, { timeout: timeoutMs });
   } catch (err) {
-    if (!timedOut && abortFn) {
+    if (err?.code === "ERR_SCRIPT_EXECUTION_TIMEOUT") {
+      const name254 = operationName ? ` (${operationName})` : "";
+      throw new TimeoutError(`Operation${name254} exceeded timeout of ${timeoutMs}ms`);
     }
     throw err;
   } finally {
-    clearTimeout(timeoutHandle);
+    boundedContext.run = () => void 0;
   }
 }
 var PerformanceTracker = class {
@@ -125499,8 +125487,8 @@ async function handleEvaluate(args) {
     async () => {
       const expr = validateExpression(args.expression, "expression");
       const scope = args.scope ? validateScope(args.scope, "scope") : {};
-      const result = await withTimeout(
-        Promise.resolve(safeEvaluate(expr, scope)),
+      const result = runWithTimeout(
+        () => safeEvaluate(expr, scope),
         DEFAULT_OPERATION_TIMEOUT2,
         "evaluate"
       );
@@ -125513,8 +125501,8 @@ async function handleSimplify(args) {
     { operationName: "simplify", logContext: { expression: args.expression } },
     async () => {
       const expr = validateExpression(args.expression, "expression");
-      const simplified = await withTimeout(
-        Promise.resolve(args.rules ? math_engine_default.simplify(expr, args.rules) : math_engine_default.simplify(expr)),
+      const simplified = runWithTimeout(
+        () => args.rules ? math_engine_default.simplify(expr, args.rules) : math_engine_default.simplify(expr),
         DEFAULT_OPERATION_TIMEOUT2,
         "simplify"
       );
@@ -125531,8 +125519,8 @@ async function handleDerivative(args) {
     async () => {
       const expr = validateExpression(args.expression, "expression");
       const varName = validateVariableName(args.variable, "variable");
-      const result = await withTimeout(
-        Promise.resolve(math_engine_default.derivative(expr, varName)),
+      const result = runWithTimeout(
+        () => math_engine_default.derivative(expr, varName),
         DEFAULT_OPERATION_TIMEOUT2,
         "derivative"
       );
@@ -125761,8 +125749,8 @@ async function handleUnitConversion(args) {
           `value has too many nested expressions (max ${UNIT_LIMITS.parens})`
         );
       }
-      const result = await withTimeout(
-        Promise.resolve(math_engine_default.unit(args.value).to(args.target_unit)),
+      const result = runWithTimeout(
+        () => math_engine_default.unit(args.value).to(args.target_unit),
         DEFAULT_OPERATION_TIMEOUT2,
         "unit_conversion"
       );

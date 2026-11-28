@@ -14,6 +14,7 @@
  * @since 2.1.0
  */
 
+import vm from 'node:vm';
 import { TimeoutError } from './errors.js';
 import { logger } from './shared/logger.js';
 import { DEFAULT_OPERATION_TIMEOUT as DEFAULT_TIMEOUT } from './shared/constants.js';
@@ -112,6 +113,38 @@ export async function withTimeout<T>(
     throw err;
   } finally {
     clearTimeout(timeoutHandle!);
+  }
+}
+
+/** One reused context for runWithTimeout. Each call sets `run` and runs it. */
+const boundedContext = vm.createContext({ run: (): unknown => undefined });
+
+/**
+ * Runs a synchronous function and interrupts it after `timeoutMs`.
+ *
+ * A timer cannot fire while synchronous code runs, so `withTimeout` cannot
+ * bound a synchronous engine call. This function runs `fn` through
+ * `vm.runInContext` with the `timeout` option. V8 stops the call when the time
+ * ends. The event loop stays blocked until then, but not longer.
+ *
+ * @param fn - The synchronous work, for example one MathTS engine call.
+ * @param timeoutMs - The time limit in milliseconds.
+ * @param operationName - Optional name for the error message.
+ * @returns The value that `fn` returns.
+ * @throws {TimeoutError} If `fn` runs longer than `timeoutMs`.
+ */
+export function runWithTimeout<T>(fn: () => T, timeoutMs: number, operationName?: string): T {
+  boundedContext.run = fn;
+  try {
+    return vm.runInContext('run()', boundedContext, { timeout: timeoutMs }) as T;
+  } catch (err) {
+    if ((err as { code?: string } | null)?.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') {
+      const name = operationName ? ` (${operationName})` : '';
+      throw new TimeoutError(`Operation${name} exceeded timeout of ${timeoutMs}ms`);
+    }
+    throw err;
+  } finally {
+    boundedContext.run = (): unknown => undefined;
   }
 }
 

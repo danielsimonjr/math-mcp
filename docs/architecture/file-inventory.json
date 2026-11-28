@@ -159,7 +159,7 @@
       "package": "@danielsimonjr/math-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 290
+      "loc": 323
     },
     {
       "file": "src/validation.ts",

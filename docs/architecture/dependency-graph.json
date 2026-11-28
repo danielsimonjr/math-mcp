@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "name": "math-mcp",
+    "name": "wt-math-mcp-r044",
     "schemaVersion": "2.0.0",
     "language": "typescript",
     "totalFiles": 40,
     "totalModules": 3,
-    "totalExports": 89
+    "totalExports": 90
   },
   "modules": {
     "tools": {
@@ -402,7 +402,7 @@
           {
             "file": "src/utils.ts",
             "imports": [
-              "withTimeout",
+              "runWithTimeout",
               "DEFAULT_OPERATION_TIMEOUT"
             ],
             "typeOnly": false
@@ -452,7 +452,9 @@
       },
       "src/utils.ts": {
         "externalDependencies": [],
-        "nodeDependencies": [],
+        "nodeDependencies": [
+          "node:vm"
+        ],
         "internalDependencies": [
           {
             "file": "src/errors.ts",
@@ -495,6 +497,7 @@
           "LogLevel",
           "DEFAULT_OPERATION_TIMEOUT",
           "withTimeout",
+          "runWithTimeout",
           "perfTracker",
           "getPackageVersion",
           "formatNumber",
@@ -916,8 +919,8 @@
     "totalTypeScriptFiles": 40,
     "totalSourceFiles": 40,
     "totalModules": 3,
-    "totalLinesOfCode": 10950,
-    "totalExports": 89,
+    "totalLinesOfCode": 10983,
+    "totalExports": 90,
     "entryRoots": 1,
     "reachableFiles": 15,
     "dormantFiles": 1,
@@ -935,7 +938,7 @@
     "typeOnlyFilesInCycles": 0,
     "totalClasses": 9,
     "totalInterfaces": 5,
-    "totalFunctions": 47,
+    "totalFunctions": 48,
     "totalTypeGuards": 1,
     "totalEnums": 1,
     "totalConstants": 20,

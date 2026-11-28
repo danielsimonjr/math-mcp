@@ -24,7 +24,7 @@ import {
   safeJsonParse,
 } from './validation.js';
 import { ValidationError } from './errors.js';
-import { withTimeout, DEFAULT_OPERATION_TIMEOUT } from './utils.js';
+import { runWithTimeout, DEFAULT_OPERATION_TIMEOUT } from './utils.js';
 import { getCachedExpression } from './expression-cache.js';
 import { executeHandler, successResponse, type ToolResponse } from './handler-utils.js';
 
@@ -109,8 +109,8 @@ export async function handleEvaluate(args: {
     async () => {
       const expr = validateExpression(args.expression, 'expression');
       const scope = args.scope ? validateScope(args.scope, 'scope') : {};
-      const result = await withTimeout(
-        Promise.resolve(safeEvaluate(expr, scope)),
+      const result = runWithTimeout(
+        () => safeEvaluate(expr, scope),
         DEFAULT_OPERATION_TIMEOUT,
         'evaluate'
       );
@@ -128,8 +128,8 @@ export async function handleSimplify(args: {
     { operationName: 'simplify', logContext: { expression: args.expression } },
     async () => {
       const expr = validateExpression(args.expression, 'expression');
-      const simplified = await withTimeout(
-        Promise.resolve(args.rules ? math.simplify(expr, args.rules) : math.simplify(expr)),
+      const simplified = runWithTimeout(
+        () => (args.rules ? math.simplify(expr, args.rules) : math.simplify(expr)),
         DEFAULT_OPERATION_TIMEOUT,
         'simplify'
       );
@@ -151,8 +151,8 @@ export async function handleDerivative(args: {
     async () => {
       const expr = validateExpression(args.expression, 'expression');
       const varName = validateVariableName(args.variable, 'variable');
-      const result = await withTimeout(
-        Promise.resolve(math.derivative(expr, varName)),
+      const result = runWithTimeout(
+        () => math.derivative(expr, varName),
         DEFAULT_OPERATION_TIMEOUT,
         'derivative'
       );
@@ -498,8 +498,8 @@ export async function handleUnitConversion(args: {
         );
       }
 
-      const result = await withTimeout(
-        Promise.resolve(math.unit(args.value).to(args.target_unit)),
+      const result = runWithTimeout(
+        () => math.unit(args.value).to(args.target_unit),
         DEFAULT_OPERATION_TIMEOUT,
         'unit_conversion'
       );

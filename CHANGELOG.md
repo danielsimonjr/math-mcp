@@ -7,6 +7,10 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The operation timeout now stops the engine call in evaluate, simplify, derivative and unit_conversion.** The four handlers passed the finished result to `withTimeout`, so no timer fired while the synchronous MathTS call ran (measured: a 400x400 product ran 156 ms with `OPERATION_TIMEOUT=20`). The new `runWithTimeout` (`src/utils.ts`) runs the call through `vm.runInContext` with the `timeout` option and throws `TimeoutError` when the time ends. The event loop stays blocked until the timeout ends; a worker thread would free it and is the alternative. `test/unit/engine-timeout.test.ts` covers each handler and a fast control after a timeout. The plugin bundle is rebuilt.
+
 ### Added
 
 - **CI proves that the committed plugin bundle equals a fresh build.** `scripts/check-bundle-content.mjs` (`bun run check:bundle-content`) builds `scripts/bundle.mjs` into a temporary folder and compares every file with `plugin/bundle/`; a mismatch names the first differing file, byte and line. The `Lint` job runs it on Ubuntu for `pull_request` and `push`. `scripts/bundle.mjs` takes its output folder from `BUNDLE_OUT_ROOT` (default `plugin`), and `.gitattributes` keeps `plugin/bundle/` byte-exact on Windows checkouts. The committed bundle had gone stale after the Prettier change below, so it is rebuilt: only line breaks differ, and the sha256 of each file with all whitespace removed is equal.
