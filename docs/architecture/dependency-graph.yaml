@@ -676,7 +676,7 @@ statistics:
   totalTypeScriptFiles: 42
   totalSourceFiles: 42
   totalModules: 3
-  totalLinesOfCode: 11202
+  totalLinesOfCode: 11218
   totalExports: 91
   entryRoots: 1
   reachableFiles: 15

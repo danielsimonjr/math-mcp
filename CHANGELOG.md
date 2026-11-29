@@ -7,6 +7,16 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Tests
+
+- **A real-engine test proves the derivative timeout.** `test/unit/engine-timeout-real.test.ts` now
+  runs `derivative` of a 40-term polynomial to the 6th power on the real engine, with no mock. The
+  call runs for more than 60 s without the bound (measured), and the test expects a `TimeoutError`
+  in under 10 s. With the bound removed, the test does not end (measured: more than 180 s). No
+  real-engine test exists for `unit_conversion`: no input inside its length limits (value 100,
+  unit 50 characters, 10 parentheses) was found that runs longer than 1 ms. Its timeout stays
+  proven by the mocked spin in `engine-timeout.test.ts`.
+
 ### Added
 
 - **CI runs the code-docs gate, and both doc gates read one repo-tools pin.** The
