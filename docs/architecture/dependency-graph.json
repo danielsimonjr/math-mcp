@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/math-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 44,
+    "totalFiles": 49,
     "totalModules": 3,
     "totalExports": 92
   },
@@ -649,6 +649,30 @@
         ],
         "exports": []
       },
+      "test/security/evaluate-sandbox.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/tool-handlers.ts",
+            "imports": [
+              "handleEvaluate",
+              "withErrorHandling"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/errors.ts",
+            "imports": [
+              "ValidationError"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/security/fuzzing.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -741,6 +765,77 @@
             "typeOnly": false
           }
         ],
+        "exports": []
+      },
+      "test/unit/evaluate-doc-examples.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/tool-handlers.ts",
+            "imports": [
+              "handleEvaluate"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "test/unit/evaluate-matrix.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/tool-handlers.ts",
+            "imports": [
+              "handleEvaluate"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "test/unit/evaluate-scan.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/math-engine.ts",
+            "imports": [
+              "default"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/tool-handlers.ts",
+            "imports": [
+              "handleEvaluate"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "test/unit/evaluate-server.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [],
         "exports": []
       },
       "test/unit/expression-cache.test.ts": {
@@ -1113,10 +1208,10 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 44,
-    "totalSourceFiles": 44,
+    "totalTypeScriptFiles": 49,
+    "totalSourceFiles": 49,
     "totalModules": 3,
-    "totalLinesOfCode": 11464,
+    "totalLinesOfCode": 12221,
     "totalExports": 92,
     "entryRoots": 1,
     "reachableFiles": 15,

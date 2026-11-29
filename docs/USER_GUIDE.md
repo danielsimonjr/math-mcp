@@ -498,7 +498,7 @@ evaluate("tan(pi/4)")                    // 1
 
 // Logarithms
 evaluate("log(100, 10)")                 // 2
-evaluate("ln(e^5)")                      // 5
+evaluate("log(e^5)")                     // 5
 evaluate("log2(256)")                    // 8
 
 // Complex expressions

@@ -125525,36 +125525,117 @@ var FORBIDDEN_FUNCTIONS2 = /* @__PURE__ */ new Set([
   "evaluate",
   "parse",
   "compile",
-  "help"
+  "help",
+  // The engine validator of `compileExpr` also rejects these three. Reject
+  // them here first, so the user sees the sandbox message and error type.
+  "simplify",
+  "derivative",
+  "chain"
 ]);
+function isAsyncFunction(fn) {
+  return typeof fn === "function" && fn.constructor?.name === "AsyncFunction";
+}
+var PROMISE_MESSAGE = "The expression returned a Promise; asynchronous functions are not allowed";
+function rejectPromises(target) {
+  const guarded = function(...args) {
+    const result = target.apply(this, args);
+    if (result && typeof result.then === "function") {
+      result.catch(() => void 0);
+      throw new ValidationError(PROMISE_MESSAGE);
+    }
+    return result;
+  };
+  for (const key2 of Reflect.ownKeys(target)) {
+    if (key2 === "prototype" || key2 === "caller" || key2 === "arguments") continue;
+    const d = Object.getOwnPropertyDescriptor(target, key2);
+    if (d) Object.defineProperty(guarded, key2, { ...d, configurable: true });
+  }
+  return guarded;
+}
+function containsPromise(value, depth) {
+  if (value && typeof value.then === "function") {
+    value.catch(() => void 0);
+    return true;
+  }
+  if (depth > 64 || !value || typeof value !== "object") return false;
+  const items = Array.isArray(value) ? value : value._data;
+  if (!Array.isArray(items)) return false;
+  let found = false;
+  for (const item of items) if (containsPromise(item, depth + 1)) found = true;
+  return found;
+}
+function transposeVector(own2) {
+  return (x) => {
+    const vector = Array.isArray(x) ? !Array.isArray(x[0]) : typeof x?.size === "function" && x.size().length === 1;
+    return vector ? x : own2(x);
+  };
+}
+var ENGINE_GUARD = (() => {
+  const scope = {};
+  const blocked = /* @__PURE__ */ new Set();
+  for (const name254 of Object.keys(math_engine_default)) {
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name254)) continue;
+    let bound;
+    try {
+      bound = math_engine_default.compileExpr(name254).evaluate({});
+    } catch {
+      continue;
+    }
+    if (typeof bound !== "function" || bound.rawArgs) continue;
+    let target = bound;
+    if (isAsyncFunction(bound)) {
+      const own2 = math_engine_default[name254];
+      if (typeof own2 !== "function" || isAsyncFunction(own2)) {
+        blocked.add(name254);
+        continue;
+      }
+      target = name254 === "transpose" ? transposeVector(own2) : own2;
+    }
+    scope[name254] = rejectPromises(target);
+  }
+  return { scope, blocked };
+})();
+function childNodes(n) {
+  const children = [];
+  if (typeof n.forEach === "function") n.forEach((child) => children.push(child));
+  for (const key2 of ["fn", "object", "index", "content"]) {
+    const child = n[key2];
+    if (child && typeof child === "object" && !children.includes(child)) children.push(child);
+  }
+  return children;
+}
 function validateNode(n) {
   if (!n?.type) return;
-  if (!ALLOWED_NODE_TYPES.has(n.type)) {
-    throw new ValidationError(`Unsafe operation detected: ${n.type} is not allowed`);
-  }
-  if (n.type === "FunctionNode" && FORBIDDEN_FUNCTIONS2.has(n.fn?.name || n.name)) {
-    throw new ValidationError(`Function '${n.fn?.name || n.name}' is not allowed`);
-  }
   if (n.type === "AssignmentNode" || n.type === "FunctionAssignmentNode") {
     throw new ValidationError("Assignment operations are not allowed");
   }
-  n.args?.forEach?.(validateNode);
-  if (n.content) validateNode(n.content);
-  if (n.index) validateNode(n.index);
-  n.items?.forEach?.(validateNode);
-  n.blocks?.forEach?.((b) => b.node && validateNode(b.node));
+  if (!ALLOWED_NODE_TYPES.has(n.type)) {
+    throw new ValidationError(`Unsafe operation detected: ${n.type} is not allowed`);
+  }
+  const name254 = n.type === "SymbolNode" ? n.name : n.type === "FunctionNode" ? n.fn?.name || n.name : void 0;
+  if (typeof name254 === "string" && (FORBIDDEN_FUNCTIONS2.has(name254) || ENGINE_GUARD.blocked.has(name254))) {
+    throw new ValidationError(`Function '${name254}' is not allowed`);
+  }
+  childNodes(n).forEach(validateNode);
+  if (n.type === "AccessorNode") {
+    const prop = (n.index?.dimensions ?? []).find(
+      (d) => d?.type === "ConstantNode" && typeof d.value === "string"
+    );
+    if (prop) throw new ValidationError(`Property access '.${prop.value}' is not allowed`);
+  }
 }
 function safeEvaluate(expression, scope) {
   const compiled = getCachedExpression(
     expression,
     () => {
-      const node2 = math_engine_default.parse(expression);
-      validateNode(node2);
-      return node2.compile();
+      validateNode(math_engine_default.parse(expression));
+      return math_engine_default.compileExpr(expression);
     },
     scope
   );
-  return compiled.evaluate(scope);
+  const result = compiled.evaluate({ ...ENGINE_GUARD.scope, ...scope });
+  if (containsPromise(result, 0)) throw new ValidationError(PROMISE_MESSAGE);
+  return result;
 }
 async function handleEvaluate(args) {
   return executeHandler(
@@ -125654,7 +125735,7 @@ async function handleSolve(args) {
       const expr = `${parts[0].trim()} - (${parts[1].trim()})`;
       const node2 = math_engine_default.parse(expr);
       validateNode(node2);
-      getCachedExpression(expr, () => node2.compile());
+      getCachedExpression(expr, () => math_engine_default.compileExpr(expr));
       const standardForm = () => {
         try {
           return `${math_engine_default.simplify(expr).toString()} = 0`;
@@ -125865,7 +125946,7 @@ function registerMathTools(server) {
   server.registerTool(
     "evaluate",
     {
-      description: "Evaluate a mathematical expression. Supports arithmetic, algebra, calculus, matrices, and more. Example: '2 + 2', 'sqrt(16)', 'derivative(x^2, x)', 'det([[1,2],[3,4]])'",
+      description: "Evaluate a mathematical expression. Supports arithmetic, algebra, calculus, matrices, and more. Example: '2 + 2', 'sqrt(16)', 'sin(pi/2)', 'det([[1,2],[3,4]])'. Use the derivative and simplify tools for symbolic results",
       inputSchema: object({
         expression: string2().describe("Mathematical expression to evaluate"),
         scope: record(string2(), number2()).optional().describe("Optional variables to use in the expression (e.g., {x: 5, y: 10})")
@@ -125978,6 +126059,12 @@ function logPerformanceStats() {
     }))
   });
 }
+process.on("unhandledRejection", (reason) => {
+  logger.error("Unhandled promise rejection", {
+    error: reason instanceof Error ? reason.message : String(reason),
+    stack: reason instanceof Error ? reason.stack : void 0
+  });
+});
 async function main() {
   try {
     const version2 = await getPackageVersion();

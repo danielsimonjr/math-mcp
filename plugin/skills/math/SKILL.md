@@ -19,11 +19,11 @@ Where the line sits:
 
 ## Tool selection: `evaluate` vs. the 6 specialized tools
 
-The overlap between `evaluate` and the specialized tools is intentional. `evaluate` is the MathTS workhorse (mathjs-compatible syntax) — it can inline `derivative(...)`, `det(...)`, and most of what the specialized tools do, all in one expression. Use `evaluate` for a one-off general expression or when combining several operations in a single call (pass a `scope` object to supply variables). Reach for a **specialized** tool when you want its narrower, validated result shape or its specific operation directly — e.g. a clean symbolic derivative string from `derivative`, or an enum-constrained matrix op from `matrix_operations`.
+The overlap between `evaluate` and the specialized tools is intentional. `evaluate` is the MathTS workhorse (mathjs-compatible syntax) — it can inline `det(...)`, `inv(...)` and most numeric work of the specialized tools, all in one expression. It does not run the symbolic functions: `derivative`, `simplify` and `chain` inside `evaluate` give `Function 'derivative' is not allowed`, so call the `derivative` or `simplify` tool for them. Use `evaluate` for a one-off general expression or when combining several operations in a single call (pass a `scope` object to supply variables). Reach for a **specialized** tool when you want its narrower, validated result shape or its specific operation directly — e.g. a clean symbolic derivative string from `derivative`, or an enum-constrained matrix op from `matrix_operations`.
 
 | Tool | Signature | Purpose |
 |---|---|---|
-| `evaluate` | `expression`, `scope?` | General mathjs-compatible eval: arithmetic, algebra, calculus, matrices. Ex: `2+2`, `sqrt(16)`, `derivative(x^2, x)`, `det([[1,2],[3,4]])`. `scope` supplies variables, e.g. `{x: 5}`. |
+| `evaluate` | `expression`, `scope?` | General mathjs-compatible eval: arithmetic, algebra, calculus, matrices. Ex: `2+2`, `sqrt(16)`, `sin(pi/2)`, `det([[1,2],[3,4]])`. `scope` supplies variables, e.g. `{x: 5}`. |
 | `derivative` | `expression`, `variable` | Symbolic d/d(var). `derivative("x^2","x") → "2*x"`. |
 | `solve` | `equation`, `variable` | Solve an equation. `solve("x^2 - 4 = 0","x")`. |
 | `simplify` | `expression`, `rules?` | Symbolic simplify. `"2*x + x" → "3*x"`. |
@@ -83,7 +83,7 @@ Use compound unit forms for rates — `mi/h`, `km/h`, `m/s` — not the informal
 
 These are usage-correctness notes, not safety rails — nothing in `math-mcp` is destructive, so there is nothing here to confirm before running.
 
-- **Symbolic vs. numeric in `evaluate`** — mixing a symbolic term with a numeric one in the same call (e.g. `sqrt(16) + derivative(x^2, x)`) throws **`Undefined symbol x`**: the symbolic part (`x` in the derivative) leaves a free variable the numeric part can't resolve. Keep symbolic and numeric expressions in separate calls, or supply `scope` so every symbol has a value. Confirmed live: this exact expression raises `Undefined symbol x`.
+- **Symbolic vs. numeric in `evaluate`** — `evaluate` is numeric. A symbolic function in it (e.g. `sqrt(16) + derivative(x^2, x)`) gives **`Function 'derivative' is not allowed`**, and a free variable with no `scope` value (e.g. `x^2 + 1`) gives **`Undefined symbol x`**. Get the symbolic part from the `derivative` or `simplify` tool, then evaluate the result with `scope` so every symbol has a value.
 - **Pass a point via `scope`** — `evaluate("2*x", scope={x: 5})` rather than string-substituting the value into the expression yourself.
 - **JSON-string inputs** — `matrix_operations` matrices and `statistics` data are **strings** containing JSON arrays (`"[[1,2],[3,4]]"`, `"[1,2,3]"`), not native arrays. Passing a real array/object instead of its JSON-string form will not work.
 - **Units** — use `mi/h`, `km/h`, `m/s`; `mph`/`kph`/`knot` are rejected. Confirmed live: `unit_conversion(value="60 mi/h", target_unit="mph")` errors with `Unit "mph" not found.`, while `target_unit="km/h"` succeeds (`96.56063999999999 km / h`).
