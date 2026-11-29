@@ -337,14 +337,13 @@ interface CacheStats {
 
 `telemetry/metrics.ts` declares the custom series and registers them with one Prometheus registry. `telemetry/server.ts` serves the registry at `GET /metrics` when `ENABLE_TELEMETRY=true`.
 
-No code in `src/` records a value into a custom series. No file calls the `metrics.ts` functions `recordOperation`, `recordError`, `recordCacheOperation`, `recordRateLimitHit` or `recordInputSize`. The `perfTracker.recordOperation` calls in `handler-utils.ts` go to the in-process tracker of `utils.ts` (the flow below), not to Prometheus. A scrape therefore shows the custom series at zero or empty. Only the default process metrics (`promClient.collectDefaultMetrics`) change.
-
-`handler-utils.ts` `executeHandler` records each duration in `perfTracker` (`utils.ts`), not in Prometheus. `index.ts` logs the `perfTracker` statistics every 5 minutes when `ENABLE_PERF_LOGGING=true`.
+`handler-utils.ts` `executeHandler` records each tool call twice: in `perfTracker` (`utils.ts`) and in the Prometheus operation series (`recordOperation`, plus `recordError` for a failed call). `getCachedExpression` records each cache lookup, `withRateLimit` records each rejected request, and `validateExpression` records each expression length. Each recorder call runs through `safeRecord`, so a recorder failure is logged and does not change the tool result or the original error. `activeConnections`, `mcpRequests` and `rateLimitQueue` have no caller and stay at zero. `index.ts` logs the `perfTracker` statistics every 5 minutes when `ENABLE_PERF_LOGGING=true`.
 
 ```
-Operation ──▶ executeHandler ──▶ perfTracker.recordOperation ──▶ log (every 5 min)
+Operation ──▶ executeHandler ──┬─▶ perfTracker.recordOperation ──▶ log (every 5 min)
+                              └─▶ recordOperation / recordError ──▶ Prometheus registry
 
-Prometheus registry ──▶ GET /metrics   (custom series stay at zero)
+Prometheus registry ──▶ GET /metrics
 health.ts           ──▶ GET /health, /health/live, /health/ready
 ```
 

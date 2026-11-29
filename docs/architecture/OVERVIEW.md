@@ -63,9 +63,9 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 
 | Claim | Value | Source |
 |---|---|---|
-| totalFiles | 42 | file-inventory.json |
-| totalTypeScriptFiles | 42 | dependency-graph.json |
-| totalLinesOfCode | 11218 | dependency-graph.json |
+| totalFiles | 44 | file-inventory.json |
+| totalTypeScriptFiles | 44 | dependency-graph.json |
+| totalLinesOfCode | 11464 | dependency-graph.json |
 | entryRoots | 1 | dependency-graph.json |
 | orphanedFiles | 0 | dependency-graph.json |
 | noImporterFileCount | 0 | unused-analysis.json |

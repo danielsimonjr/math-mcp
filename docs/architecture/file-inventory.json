@@ -1,11 +1,11 @@
 {
-  "totalFiles": 42,
+  "totalFiles": 44,
   "byDisposition": {
     "reachable": 14,
     "build-entry": 1,
     "test-only": 0,
     "orphan": 0,
-    "test": 21,
+    "test": 23,
     "tool": 6,
     "config": 0,
     "bench": 0,
@@ -14,10 +14,10 @@
   "byArea": {
     "tools": 6,
     "src": 15,
-    "tests": 21
+    "tests": 23
   },
   "byPackage": {
-    "(root)": 27,
+    "(root)": 29,
     "@danielsimonjr/math-mcp": 15
   },
   "files": [
@@ -68,14 +68,14 @@
       "package": "@danielsimonjr/math-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 221
+      "loc": 233
     },
     {
       "file": "src/handler-utils.ts",
       "package": "@danielsimonjr/math-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 89
+      "loc": 105
     },
     {
       "file": "src/health.ts",
@@ -103,7 +103,7 @@
       "package": "@danielsimonjr/math-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 346
+      "loc": 348
     },
     {
       "file": "src/register-tools.ts",
@@ -131,7 +131,7 @@
       "package": "@danielsimonjr/math-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 327
+      "loc": 352
     },
     {
       "file": "src/telemetry/server.ts",
@@ -159,7 +159,7 @@
       "package": "@danielsimonjr/math-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 583
+      "loc": 586
     },
     {
       "file": "test/correctness-tests.js",
@@ -286,6 +286,20 @@
       "area": "tests",
       "disposition": "test",
       "loc": 93
+    },
+    {
+      "file": "test/unit/telemetry/metrics-guard.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 81
+    },
+    {
+      "file": "test/unit/telemetry/metrics-wiring.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 107
     },
     {
       "file": "test/unit/telemetry/metrics.test.ts",

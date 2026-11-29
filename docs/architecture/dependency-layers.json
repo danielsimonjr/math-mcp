@@ -47,6 +47,13 @@
             "imports": [
               "logger"
             ]
+          },
+          {
+            "file": "./telemetry/metrics.js",
+            "imports": [
+              "recordCacheOperation",
+              "safeRecord"
+            ]
           }
         ],
         "workspaceDependencies": [],
@@ -91,7 +98,16 @@
           {
             "file": "./errors.js",
             "imports": [
-              "MathMCPError"
+              "MathMCPError",
+              "TimeoutError"
+            ]
+          },
+          {
+            "file": "./telemetry/metrics.js",
+            "imports": [
+              "recordOperation",
+              "recordError",
+              "safeRecord"
             ]
           }
         ],
@@ -178,6 +194,13 @@
             "file": "./errors.js",
             "imports": [
               "RateLimitError"
+            ]
+          },
+          {
+            "file": "./telemetry/metrics.js",
+            "imports": [
+              "recordRateLimitHit",
+              "safeRecord"
             ]
           }
         ],
@@ -422,6 +445,13 @@
               "SizeLimitError",
               "ComplexityError"
             ]
+          },
+          {
+            "file": "./telemetry/metrics.js",
+            "imports": [
+              "recordInputSize",
+              "safeRecord"
+            ]
           }
         ],
         "workspaceDependencies": [],
@@ -578,6 +608,7 @@
           "recordOperation",
           "recordError",
           "recordCacheOperation",
+          "safeRecord",
           "recordRateLimitHit",
           "recordInputSize",
           "getMetrics",
@@ -588,6 +619,7 @@
           "recordOperation",
           "recordError",
           "recordCacheOperation",
+          "safeRecord",
           "recordRateLimitHit",
           "recordInputSize",
           "getMetrics",

@@ -39,6 +39,16 @@ Documentation in reverse chronological order (latest first).
 
 ### Fixed
 
+- **The Prometheus series move (#125).** No code in `src/` called the `metrics.ts` recorders, so
+  with `ENABLE_TELEMETRY=true` every custom series on `/metrics` stayed at zero. Now
+  `executeHandler` calls `recordOperation` (status `success`, `error` or `timeout`) and
+  `recordError` for each tool call, `getCachedExpression` calls `recordCacheOperation`,
+  `withRateLimit` calls `recordRateLimitHit` when it rejects a request, and `validateExpression`
+  calls `recordInputSize`. `activeConnections`, `mcpRequests` and `rateLimitQueue` still have no
+  caller. New tests in `test/unit/telemetry/metrics-wiring.test.ts` read the series after
+  production calls. `COMPONENTS.md` and `DATAFLOW.md` describe the callers. The plugin bundle is
+  rebuilt.
+- **A metrics failure does not change a tool result (#131 review).** Every recorder call goes through `safeRecord` (`src/telemetry/metrics.ts`), which logs a failure at warn level and returns. A throwing recorder no longer makes a handler throw, and in the catch path it no longer replaces the original error. The `math_mcp_cache_size` gauge is set after a miss stores its entry, so it no longer lags by one. `test/unit/telemetry/metrics-guard.test.ts` makes each recorder throw; `metrics-wiring.test.ts` adds a `timeout` status test and a cache-size test.
 - **The operation timeout now stops the engine call in evaluate, simplify, derivative and unit_conversion.** The four handlers passed the finished result to `withTimeout`, so no timer fired while the synchronous MathTS call ran (measured: a 400x400 product ran 156 ms with `OPERATION_TIMEOUT=20`). The new `runWithTimeout` (`src/utils.ts`) runs the call through `vm.runInContext` with the `timeout` option and throws `TimeoutError` when the time ends. The bound covers synchronous JavaScript only: a native call runs to its end first (measured: `JSON.parse` of 100 MB under a 50 ms bound stopped after 3,250 ms), and the event loop stays blocked until the call stops. A worker thread would bound native calls too. The result formatting (`math.format`, `toString`) now runs inside the bound. `test/unit/engine-timeout.test.ts` covers each handler and a fast control after a timeout; `test/unit/engine-timeout-real.test.ts` stops a real `simplify` that runs for more than 90 s unbounded. The plugin bundle is rebuilt.
 - **`OPERATION_TIMEOUT` is validated at startup.** `vm` accepts only an integer from 1 to 2^32 - 1, so a value such as `0`, `-1`, `NaN`, `1.5` or `4294967296` made every bounded call throw `ERR_OUT_OF_RANGE`. `parseOperationTimeout` (`src/shared/constants.ts`) now rejects such a value with an error that names the variable, and the server does not start. An unset or empty value still gives 30000. `test/unit/shared/operation-timeout.test.ts` covers each bad value.
 
