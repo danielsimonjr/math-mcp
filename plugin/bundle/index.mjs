@@ -37953,6 +37953,16 @@ function recordCacheOperation(type, hit, size4) {
     cacheSize.set({ type }, size4);
   }
 }
+function safeRecord(name254, record2) {
+  try {
+    record2();
+  } catch (error2) {
+    logger.warn("Metrics recorder failed", {
+      recorder: name254,
+      error: error2 instanceof Error ? error2.message : String(error2)
+    });
+  }
+}
 function recordRateLimitHit() {
   rateLimitHits.inc();
 }
@@ -38164,7 +38174,7 @@ var RateLimiter = class {
 async function withRateLimit(limiter, fn) {
   if (!limiter.allowRequest()) {
     const stats = limiter.getStats();
-    recordRateLimitHit();
+    safeRecord("recordRateLimitHit", () => recordRateLimitHit());
     throw new RateLimitError("Rate limit exceeded. Please try again later.", stats);
   }
   limiter.startRequest();
@@ -125212,7 +125222,7 @@ function validateExpression(expression, context2) {
   if (trimmed.length === 0) {
     throw new ValidationError(`${context2} cannot be empty`);
   }
-  recordInputSize("expression", trimmed.length);
+  safeRecord("recordInputSize", () => recordInputSize("expression", trimmed.length));
   if (trimmed.length > LIMITS.MAX_EXPRESSION_LENGTH) {
     throw new ComplexityError(
       `${context2} length ${trimmed.length} exceeds maximum allowed length of ${LIMITS.MAX_EXPRESSION_LENGTH}`
@@ -125409,8 +125419,8 @@ function generateCacheKey(expression, scope) {
 function getCachedExpression(expression, computeFn, scope) {
   const key2 = generateCacheKey(expression, scope);
   const cached2 = expressionCache.get(key2);
-  recordCacheOperation("expression", cached2 !== void 0, expressionCache.getStats().size);
   if (cached2 !== void 0) {
+    recordCacheResult(true);
     logger.debug("Expression cache hit", {
       expression: expression.substring(0, 50),
       ...expressionCache.getStats()
@@ -125420,9 +125430,19 @@ function getCachedExpression(expression, computeFn, scope) {
   logger.debug("Expression cache miss", {
     expression: expression.substring(0, 50)
   });
-  const value = computeFn();
-  expressionCache.set(key2, value);
-  return value;
+  try {
+    const value = computeFn();
+    expressionCache.set(key2, value);
+    return value;
+  } finally {
+    recordCacheResult(false);
+  }
+}
+function recordCacheResult(hit) {
+  safeRecord(
+    "recordCacheOperation",
+    () => recordCacheOperation("expression", hit, expressionCache.getStats().size)
+  );
 }
 
 // src/handler-utils.ts
@@ -125455,14 +125475,23 @@ async function executeHandler(options, execute) {
     const result = await execute();
     const elapsed = performance.now() - startTime2;
     perfTracker.recordOperation(options.operationName, elapsed);
-    recordOperation(options.operationName, METRICS_TIER, elapsed, "success");
+    safeRecord(
+      "recordOperation",
+      () => recordOperation(options.operationName, METRICS_TIER, elapsed, "success")
+    );
     return result;
   } catch (error2) {
     const elapsed = performance.now() - startTime2;
     perfTracker.recordOperation(`${options.operationName}_error`, elapsed);
     const status = error2 instanceof TimeoutError ? "timeout" : "error";
-    recordOperation(options.operationName, METRICS_TIER, elapsed, status);
-    recordError(error2 instanceof Error ? error2.name : "UnknownError", options.operationName);
+    safeRecord(
+      "recordOperation",
+      () => recordOperation(options.operationName, METRICS_TIER, elapsed, status)
+    );
+    safeRecord(
+      "recordError",
+      () => recordError(error2 instanceof Error ? error2.name : "UnknownError", options.operationName)
+    );
     logger.error(`${options.operationName} failed`, {
       ...options.logContext,
       error: error2 instanceof Error ? error2.message : String(error2)

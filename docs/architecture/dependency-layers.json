@@ -51,7 +51,8 @@
           {
             "file": "./telemetry/metrics.js",
             "imports": [
-              "recordCacheOperation"
+              "recordCacheOperation",
+              "safeRecord"
             ]
           }
         ],
@@ -105,7 +106,8 @@
             "file": "./telemetry/metrics.js",
             "imports": [
               "recordOperation",
-              "recordError"
+              "recordError",
+              "safeRecord"
             ]
           }
         ],
@@ -197,7 +199,8 @@
           {
             "file": "./telemetry/metrics.js",
             "imports": [
-              "recordRateLimitHit"
+              "recordRateLimitHit",
+              "safeRecord"
             ]
           }
         ],
@@ -446,7 +449,8 @@
           {
             "file": "./telemetry/metrics.js",
             "imports": [
-              "recordInputSize"
+              "recordInputSize",
+              "safeRecord"
             ]
           }
         ],
@@ -604,6 +608,7 @@
           "recordOperation",
           "recordError",
           "recordCacheOperation",
+          "safeRecord",
           "recordRateLimitHit",
           "recordInputSize",
           "getMetrics",
@@ -614,6 +619,7 @@
           "recordOperation",
           "recordError",
           "recordCacheOperation",
+          "safeRecord",
           "recordRateLimitHit",
           "recordInputSize",
           "getMetrics",

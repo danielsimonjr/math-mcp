@@ -61,6 +61,6 @@ Regenerate: `repo-tools map . --out=docs/architecture` · Check: `repo-tools che
 |---|---|---|
 | runtimeCircularDeps | 0 | dependency-graph.json |
 | typeOnlyCircularDeps | 0 | dependency-graph.json |
-| totalExports | 91 | dependency-graph.json |
+| totalExports | 92 | dependency-graph.json |
 | reachableFiles | 15 | dependency-graph.json |
-| unusedExportsCount | 12 | unused-analysis.json |
+| unusedExportsCount | 7 | unused-analysis.json |

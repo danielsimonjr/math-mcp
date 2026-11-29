@@ -54,7 +54,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./utils.js` | `logger` | Import |
-| `./telemetry/metrics.js` | `recordCacheOperation` | Import |
+| `./telemetry/metrics.js` | `recordCacheOperation, safeRecord` | Import |
 
 **Exports:**
 - Classes: `LRUCache`
@@ -75,7 +75,7 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `./utils.js` | `logger, perfTracker` | Import |
 | `./errors.js` | `MathMCPError, TimeoutError` | Import |
-| `./telemetry/metrics.js` | `recordOperation, recordError` | Import |
+| `./telemetry/metrics.js` | `recordOperation, recordError, safeRecord` | Import |
 
 **Exports:**
 - Interfaces: `HandlerOptions`
@@ -118,7 +118,7 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `./utils.js` | `logger` | Import |
 | `./errors.js` | `RateLimitError` | Import |
-| `./telemetry/metrics.js` | `recordRateLimitHit` | Import |
+| `./telemetry/metrics.js` | `recordRateLimitHit, safeRecord` | Import |
 
 **Exports:**
 - Classes: `RateLimiter`
@@ -195,7 +195,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./errors.js` | `ValidationError, SizeLimitError, ComplexityError` | Import |
-| `./telemetry/metrics.js` | `recordInputSize` | Import |
+| `./telemetry/metrics.js` | `recordInputSize, safeRecord` | Import |
 
 **Exports:**
 - Functions:
@@ -268,7 +268,13 @@ The codebase is organized into the following modules:
 | `../utils.js` | `logger` | Import |
 
 **Exports:**
-- Functions: `recordOperation`, `recordError`, `recordCacheOperation`, `recordRateLimitHit`, `recordInputSize`, `getMetrics`, `getMetricsJSON`, `resetMetrics`
+- Functions:
+
+  ```text
+  recordOperation, recordError, recordCacheOperation, safeRecord, recordRateLimitHit, recordInputSize,
+  getMetrics, getMetricsJSON, resetMetrics
+  ```
+
 - Constants:
 
   ```text
@@ -402,14 +408,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 43 |
+| Total Source Files | 44 |
 | Subsystems | 4 |
-| Total Lines of Code | 11303 |
-| Total Exports | 91 |
+| Total Lines of Code | 11448 |
+| Total Exports | 92 |
 | Total Re-exports | 4 |
 | Total Classes | 9 |
 | Total Interfaces | 5 |
-| Total Functions | 49 |
+| Total Functions | 50 |
 | Total Type Guards | 1 |
 | Total Enums | 1 |
 | Type-only Imports | 0 |

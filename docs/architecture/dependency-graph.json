@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/math-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 43,
+    "totalFiles": 44,
     "totalModules": 3,
-    "totalExports": 91
+    "totalExports": 92
   },
   "modules": {
     "tools": {
@@ -103,7 +103,8 @@
           {
             "file": "src/telemetry/metrics.ts",
             "imports": [
-              "recordCacheOperation"
+              "recordCacheOperation",
+              "safeRecord"
             ],
             "typeOnly": false
           }
@@ -142,7 +143,8 @@
             "file": "src/telemetry/metrics.ts",
             "imports": [
               "recordOperation",
-              "recordError"
+              "recordError",
+              "safeRecord"
             ],
             "typeOnly": false
           }
@@ -248,7 +250,8 @@
           {
             "file": "src/telemetry/metrics.ts",
             "imports": [
-              "recordRateLimitHit"
+              "recordRateLimitHit",
+              "safeRecord"
             ],
             "typeOnly": false
           }
@@ -343,6 +346,7 @@
           "recordOperation",
           "recordError",
           "recordCacheOperation",
+          "safeRecord",
           "recordRateLimitHit",
           "recordInputSize",
           "getMetrics",
@@ -538,7 +542,8 @@
           {
             "file": "src/telemetry/metrics.ts",
             "imports": [
-              "recordInputSize"
+              "recordInputSize",
+              "safeRecord"
             ],
             "typeOnly": false
           }
@@ -901,6 +906,61 @@
         ],
         "exports": []
       },
+      "test/unit/telemetry/metrics-guard.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/tool-handlers.ts",
+            "imports": [
+              "handleEvaluate",
+              "handleDerivative"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/expression-cache.ts",
+            "imports": [
+              "getCachedExpression",
+              "expressionCache"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/rate-limiter.ts",
+            "imports": [
+              "RateLimiter",
+              "withRateLimit"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/validation.ts",
+            "imports": [
+              "validateExpression"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/errors.ts",
+            "imports": [
+              "ValidationError",
+              "RateLimitError"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/telemetry/metrics.ts",
+            "imports": [
+              "*"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/unit/telemetry/metrics-wiring.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -916,7 +976,22 @@
               "errorCount",
               "cacheOperations",
               "rateLimitHits",
-              "inputSize"
+              "inputSize",
+              "cacheSize"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/handler-utils.ts",
+            "imports": [
+              "executeHandler"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/errors.ts",
+            "imports": [
+              "TimeoutError"
             ],
             "typeOnly": false
           },
@@ -1038,11 +1113,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 43,
-    "totalSourceFiles": 43,
+    "totalTypeScriptFiles": 44,
+    "totalSourceFiles": 44,
     "totalModules": 3,
-    "totalLinesOfCode": 11303,
-    "totalExports": 91,
+    "totalLinesOfCode": 11448,
+    "totalExports": 92,
     "entryRoots": 1,
     "reachableFiles": 15,
     "dormantFiles": 0,
@@ -1052,7 +1127,7 @@
     "typeOnlyCircularDeps": 0,
     "totalTypeOnlyImports": 0,
     "noImporterFileCount": 0,
-    "unusedExportsCount": 12,
+    "unusedExportsCount": 7,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 0,
     "typeOnlyCyclicComponents": 0,
@@ -1060,7 +1135,7 @@
     "typeOnlyFilesInCycles": 0,
     "totalClasses": 9,
     "totalInterfaces": 5,
-    "totalFunctions": 49,
+    "totalFunctions": 50,
     "totalTypeGuards": 1,
     "totalEnums": 1,
     "totalConstants": 20,

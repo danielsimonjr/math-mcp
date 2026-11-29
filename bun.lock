@@ -14,6 +14,7 @@
       "devDependencies": {
         "@babel/core": "^8.0.1",
         "@babel/preset-typescript": "^8.0.1",
+        "@danielsimonjr/repo-tools": "2.8.0",
         "@types/node": "26.6.1",
         "@vitest/coverage-v8": "^5.0.5",
         "husky": "9.1.7",
@@ -106,6 +107,8 @@
     "@danielsimonjr/mathts-parallel": ["@danielsimonjr/mathts-parallel@0.6.4", "", { "dependencies": { "@danielsimonjr/mathts-core": "^0.14.0", "@danielsimonjr/mathts-workerpool": "^0.2.1" } }, "sha512-+QKl8jg9LIIpUtzOTTB2y9MkeY9+4YqnzhhTLdObLP7ZKAxV4DP9rjxbIWgcEFvVjyNmKY83EWXeKGUFTqbjLw=="],
 
     "@danielsimonjr/mathts-workerpool": ["@danielsimonjr/mathts-workerpool@0.2.1", "", { "dependencies": { "workerpool": "github:danielsimonjr/workerpool" } }, "sha512-r/MqX9qfmIXrLob73u/AFJEc4jFi+ADXPtvJ8QQ88GmdgyrILCjwpp4okEWBD1u52p5SdFCUO3lgyMfF6jLq2A=="],
+
+    "@danielsimonjr/repo-tools": ["@danielsimonjr/repo-tools@2.8.0", "", { "dependencies": { "js-yaml": "5.4.2" }, "bin": { "repo-tools": "dist/cli.js" } }, "sha512-9WFMCTUz3R76GPX7fx7hZjBAT7WTXj5CdA0fkSgFMjtYSollznx+ZQBeN8FgM5HAa6sEiebB05yvDzdIRPfy4w=="],
 
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.28.2", "", { "os": "aix", "cpu": "ppc64" }, "sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ=="],
 
@@ -319,6 +322,8 @@
 
     "@vitest/spy": ["@vitest/spy@5.0.5", "", {}, "sha512-lwJRExuH417257Q5wv9QYugN9IMJkoxcrKrYxGPQkBzl7wlNpTUxD/5yNX4ESKVUIShKPgkGchYPFMWOOk0wzw=="],
 
+    "argparse": ["argparse@2.0.1", "", {}, "sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q=="],
+
     "assertion-error": ["assertion-error@2.0.1", "", {}, "sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA=="],
 
     "ast-v8-to-istanbul": ["ast-v8-to-istanbul@1.0.7", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.31", "estree-walker": "^3.0.3", "js-tokens": "^10.0.0" } }, "sha512-kFL68AG6ajd8fg248zwM9GQrUWEp79gsmjum34OEXjs4yHuUMZfYKwOLW9GMmB4oNvVrj+EAGxsP7ye2UR9UlA=="],
@@ -374,6 +379,8 @@
     "javascript-natural-sort": ["javascript-natural-sort@0.7.1", "", {}, "sha512-nO6jcEfZWQXDhOiBtG2KvKyEptz7RVbpGP4vTD2hLBdmNQSsCiicO2Ioinv6UI4y9ukqnBpy+XZ9H6uLNgJTlw=="],
 
     "js-tokens": ["js-tokens@10.0.0", "", {}, "sha512-lM/UBzQmfJRo9ABXbPWemivdCW8V2G8FHaHdypQaIy523snUjog0W71ayWXTjiR+ixeMyVHN2XcpnTd/liPg/Q=="],
+
+    "js-yaml": ["js-yaml@5.4.2", "", { "dependencies": { "argparse": "^2.0.1" }, "bin": { "js-yaml": "bin/js-yaml.mjs" } }, "sha512-m+aqu+LwO1O6sIopafj8HUVl5aawITwZQe/yHpMCKjaWBaA/d07B/QdMb3529REftiU+RMMHL3Vlsw3hON7vWg=="],
 
     "jsesc": ["jsesc@3.1.0", "", { "bin": { "jsesc": "bin/jsesc" } }, "sha512-/sM3dO2FOzXjKQhJuo0Q173wf2KOo8t4I8vHy6lF9poUp7bKT0/NHE8fPX23PwfhnykfqnC2xRxOnVw5XuGIaA=="],
 
