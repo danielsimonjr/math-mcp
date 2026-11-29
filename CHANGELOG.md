@@ -7,6 +7,16 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Tests
+
+- **A real-engine test proves the derivative timeout.** `test/unit/engine-timeout-real.test.ts` now
+  runs `derivative` of a 40-term polynomial to the 6th power on the real engine, with no mock. The
+  call runs for more than 60 s without the bound (measured), and the test expects a `TimeoutError`
+  in under 10 s. With the bound removed, the test does not end (measured: more than 180 s). No
+  real-engine test exists for `unit_conversion`: no input inside its length limits (value 100,
+  unit 50 characters, 10 parentheses) was found that runs longer than 1 ms. Its timeout stays
+  proven by the mocked spin in `engine-timeout.test.ts`.
+
 ### Added
 
 - **CI runs the code-docs gate, and both doc gates read one repo-tools pin.** The
@@ -15,6 +25,13 @@ Documentation in reverse chronological order (latest first).
   reads that pin from `package.json`, fails when the pin is not an exact version, and also runs
   `repo-tools docs check src`. `bun run docs:deps` regenerates the reports with the same version.
   The generated reports are regenerated with `2.8.0`.
+
+### Fixed
+
+- **Docs no longer name the deleted `src/types.ts`.** `docs/STYLE_GUIDE.md` (layout tree and review
+  checklist), `docs/PRODUCT_SPECIFICATION.md` and `docs/TEST_VERIFICATION_PLAN.md` (layout trees)
+  still listed the module that #122 removed. The checklist item now says that a type is defined in
+  the module that owns it.
 
 ### Removed
 

@@ -204,7 +204,7 @@ math-mcp/
     ├── rate-limiter.ts            # Token-bucket rate limiting
     ├── expression-cache.ts        # LRU expression cache
     ├── health.ts                  # Health check probes
-    ├── errors.ts / types.ts       # Error types and shared TypeScript types
+    ├── errors.ts                  # Error types
     ├── shared/                    # constants.ts, logger.ts
     └── telemetry/                 # metrics.ts, server.ts (port 9090)
 ```
