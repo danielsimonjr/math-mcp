@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 14
-  - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 10
+- **Potentially unused exports**: 7
+  - **Unreferenced anywhere**: 1
+  - **Referenced in their own module**: 6
   - **Not classified**: 0
 
 ## Caveats
@@ -45,14 +45,10 @@ _None._
 
 No other file imports these names, and their own module does not use them.
 
-- `src/telemetry/metrics.ts`: `activeConnections`, `mcpRequests`, `rateLimitQueue`
 - `src/telemetry/server.ts`: `getTelemetryServer`
 
 ### Notes
 
-- `src/telemetry/metrics.ts` `activeConnections`: Checked for a dynamic import() call with a LITERAL string specifier resolving to 'src/telemetry/metrics.ts' across the whole repo and found none. This scan can only see import() calls with a literal string specifier -- a dynamic import built from a variable or template literal (e.g. import(`./cmds/${name}.js`)) is invisible to it, so 'found none' means no LITERAL match was found, NOT that nothing imports this. 'activeConnections' may still be consumed via such a call. Also verify against consumption this scan cannot see at all (docs examples, published API surface, a runtime-built path/`new Worker(...)`) before deleting.
-- `src/telemetry/metrics.ts` `mcpRequests`: Checked for a dynamic import() call with a LITERAL string specifier resolving to 'src/telemetry/metrics.ts' across the whole repo and found none. This scan can only see import() calls with a literal string specifier -- a dynamic import built from a variable or template literal (e.g. import(`./cmds/${name}.js`)) is invisible to it, so 'found none' means no LITERAL match was found, NOT that nothing imports this. 'mcpRequests' may still be consumed via such a call. Also verify against consumption this scan cannot see at all (docs examples, published API surface, a runtime-built path/`new Worker(...)`) before deleting.
-- `src/telemetry/metrics.ts` `rateLimitQueue`: Checked for a dynamic import() call with a LITERAL string specifier resolving to 'src/telemetry/metrics.ts' across the whole repo and found none. This scan can only see import() calls with a literal string specifier -- a dynamic import built from a variable or template literal (e.g. import(`./cmds/${name}.js`)) is invisible to it, so 'found none' means no LITERAL match was found, NOT that nothing imports this. 'rateLimitQueue' may still be consumed via such a call. Also verify against consumption this scan cannot see at all (docs examples, published API surface, a runtime-built path/`new Worker(...)`) before deleting.
 - `src/telemetry/server.ts` `getTelemetryServer`: Checked for a dynamic import() call with a LITERAL string specifier resolving to 'src/telemetry/server.ts' across the whole repo and found none. This scan can only see import() calls with a literal string specifier -- a dynamic import built from a variable or template literal (e.g. import(`./cmds/${name}.js`)) is invisible to it, so 'found none' means no LITERAL match was found, NOT that nothing imports this. 'getTelemetryServer' may still be consumed via such a call. Also verify against consumption this scan cannot see at all (docs examples, published API surface, a runtime-built path/`new Worker(...)`) before deleting.
 
 ## Exports referenced in their own module
@@ -62,7 +58,6 @@ No other file imports these names, but their own module uses them.
 - `src/handler-utils.ts`: `HandlerOptions`
 - `src/health.ts`: `HealthCheck`, `HealthResponse`
 - `src/rate-limiter.ts`: `RateLimiterConfig`
-- `src/telemetry/metrics.ts`: `cacheSize`, `errorCount`, `inputSize`, `register`
 - `src/telemetry/server.ts`: `TelemetryServer`, `TelemetryServerConfig`
 
 ## Exports not classified

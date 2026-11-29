@@ -14,6 +14,7 @@
  */
 
 import { ValidationError, SizeLimitError, ComplexityError } from './errors.js';
+import { recordInputSize, safeRecord } from './telemetry/metrics.js';
 
 /**
  * Configuration limits for input validation.
@@ -396,6 +397,8 @@ export function validateExpression(expression: string, context: string): string 
   if (trimmed.length === 0) {
     throw new ValidationError(`${context} cannot be empty`);
   }
+
+  safeRecord('recordInputSize', () => recordInputSize('expression', trimmed.length));
 
   if (trimmed.length > LIMITS.MAX_EXPRESSION_LENGTH) {
     throw new ComplexityError(

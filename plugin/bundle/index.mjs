@@ -37931,6 +37931,44 @@ var mcpRequests = new promClient.Counter({
   labelNames: ["tool", "status"],
   registers: [register2]
 });
+function recordOperation(operation, tier, durationMs, status) {
+  const durationSeconds = durationMs / 1e3;
+  operationDuration.observe({ operation, tier, status }, durationSeconds);
+  operationCount.inc({ operation, tier, status });
+  logger.debug("Recorded operation metrics", {
+    operation,
+    tier,
+    durationMs,
+    status
+  });
+}
+function recordError(errorType, operation) {
+  errorCount.inc({ type: errorType, operation });
+  logger.debug("Recorded error metrics", { errorType, operation });
+}
+function recordCacheOperation(type, hit, size4) {
+  const result = hit ? "hit" : "miss";
+  cacheOperations.inc({ type, result });
+  if (size4 !== void 0) {
+    cacheSize.set({ type }, size4);
+  }
+}
+function safeRecord(name254, record2) {
+  try {
+    record2();
+  } catch (error2) {
+    logger.warn("Metrics recorder failed", {
+      recorder: name254,
+      error: error2 instanceof Error ? error2.message : String(error2)
+    });
+  }
+}
+function recordRateLimitHit() {
+  rateLimitHits.inc();
+}
+function recordInputSize(type, size4) {
+  inputSize.observe({ type }, size4);
+}
 async function getMetrics() {
   return register2.metrics();
 }
@@ -38136,6 +38174,7 @@ var RateLimiter = class {
 async function withRateLimit(limiter, fn) {
   if (!limiter.allowRequest()) {
     const stats = limiter.getStats();
+    safeRecord("recordRateLimitHit", () => recordRateLimitHit());
     throw new RateLimitError("Rate limit exceeded. Please try again later.", stats);
   }
   limiter.startRequest();
@@ -125183,6 +125222,7 @@ function validateExpression(expression, context2) {
   if (trimmed.length === 0) {
     throw new ValidationError(`${context2} cannot be empty`);
   }
+  safeRecord("recordInputSize", () => recordInputSize("expression", trimmed.length));
   if (trimmed.length > LIMITS.MAX_EXPRESSION_LENGTH) {
     throw new ComplexityError(
       `${context2} length ${trimmed.length} exceeds maximum allowed length of ${LIMITS.MAX_EXPRESSION_LENGTH}`
@@ -125380,6 +125420,7 @@ function getCachedExpression(expression, computeFn, scope) {
   const key2 = generateCacheKey(expression, scope);
   const cached2 = expressionCache.get(key2);
   if (cached2 !== void 0) {
+    recordCacheResult(true);
     logger.debug("Expression cache hit", {
       expression: expression.substring(0, 50),
       ...expressionCache.getStats()
@@ -125389,12 +125430,23 @@ function getCachedExpression(expression, computeFn, scope) {
   logger.debug("Expression cache miss", {
     expression: expression.substring(0, 50)
   });
-  const value = computeFn();
-  expressionCache.set(key2, value);
-  return value;
+  try {
+    const value = computeFn();
+    expressionCache.set(key2, value);
+    return value;
+  } finally {
+    recordCacheResult(false);
+  }
+}
+function recordCacheResult(hit) {
+  safeRecord(
+    "recordCacheOperation",
+    () => recordCacheOperation("expression", hit, expressionCache.getStats().size)
+  );
 }
 
 // src/handler-utils.ts
+var METRICS_TIER = "mathts";
 function successResponse(result) {
   return {
     content: [{ type: "text", text: JSON.stringify({ result }, null, 2) }],
@@ -125421,10 +125473,25 @@ async function executeHandler(options, execute) {
       logger.debug(`${options.operationName}`, options.logContext);
     }
     const result = await execute();
-    perfTracker.recordOperation(options.operationName, performance.now() - startTime2);
+    const elapsed = performance.now() - startTime2;
+    perfTracker.recordOperation(options.operationName, elapsed);
+    safeRecord(
+      "recordOperation",
+      () => recordOperation(options.operationName, METRICS_TIER, elapsed, "success")
+    );
     return result;
   } catch (error2) {
-    perfTracker.recordOperation(`${options.operationName}_error`, performance.now() - startTime2);
+    const elapsed = performance.now() - startTime2;
+    perfTracker.recordOperation(`${options.operationName}_error`, elapsed);
+    const status = error2 instanceof TimeoutError ? "timeout" : "error";
+    safeRecord(
+      "recordOperation",
+      () => recordOperation(options.operationName, METRICS_TIER, elapsed, status)
+    );
+    safeRecord(
+      "recordError",
+      () => recordError(error2 instanceof Error ? error2.name : "UnknownError", options.operationName)
+    );
     logger.error(`${options.operationName} failed`, {
       ...options.logContext,
       error: error2 instanceof Error ? error2.message : String(error2)

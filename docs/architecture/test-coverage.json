@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 15,
-    "totalTestFiles": 19,
+    "totalTestFiles": 20,
     "testedCount": 11,
     "untestedCount": 4,
     "coveragePercent": "73.3",
@@ -42,11 +42,15 @@
       "test/unit/errors.test.ts",
       "test/unit/handler-utils.test.ts",
       "test/unit/rate-limiter.test.ts",
+      "test/unit/telemetry/metrics-guard.test.ts",
+      "test/unit/telemetry/metrics-wiring.test.ts",
       "test/unit/utils.test.ts",
       "test/unit/validation.test.ts"
     ],
     "src/expression-cache.ts": [
-      "test/unit/expression-cache.test.ts"
+      "test/unit/expression-cache.test.ts",
+      "test/unit/telemetry/metrics-guard.test.ts",
+      "test/unit/telemetry/metrics-wiring.test.ts"
     ],
     "src/handler-utils.ts": [
       "test/security/bounds.test.ts",
@@ -55,9 +59,10 @@
       "test/security/injection.test.ts",
       "test/unit/engine-timeout-real.test.ts",
       "test/unit/engine-timeout.test.ts",
-      "test/unit/evaluate-matrix.test.ts",
       "test/unit/handler-utils.test.ts",
-      "test/unit/solver.test.ts"
+      "test/unit/solver.test.ts",
+      "test/unit/telemetry/metrics-guard.test.ts",
+      "test/unit/telemetry/metrics-wiring.test.ts"
     ],
     "src/health.ts": [
       "test/unit/health.test.ts"
@@ -66,7 +71,9 @@
     "src/math-engine.ts": [],
     "src/rate-limiter.ts": [
       "test/security/dos.test.ts",
-      "test/unit/rate-limiter.test.ts"
+      "test/unit/rate-limiter.test.ts",
+      "test/unit/telemetry/metrics-guard.test.ts",
+      "test/unit/telemetry/metrics-wiring.test.ts"
     ],
     "src/register-tools.ts": [],
     "src/shared/constants.ts": [
@@ -79,6 +86,8 @@
       "test/unit/utils.test.ts"
     ],
     "src/telemetry/metrics.ts": [
+      "test/unit/telemetry/metrics-guard.test.ts",
+      "test/unit/telemetry/metrics-wiring.test.ts",
       "test/unit/telemetry/metrics.test.ts"
     ],
     "src/telemetry/server.ts": [],
@@ -89,14 +98,16 @@
       "test/security/injection.test.ts",
       "test/unit/engine-timeout-real.test.ts",
       "test/unit/engine-timeout.test.ts",
-      "test/unit/evaluate-matrix.test.ts",
-      "test/unit/solver.test.ts"
+      "test/unit/solver.test.ts",
+      "test/unit/telemetry/metrics-guard.test.ts",
+      "test/unit/telemetry/metrics-wiring.test.ts"
     ],
     "src/utils.ts": [
       "test/security/dos.test.ts",
       "test/unit/utils.test.ts"
     ],
     "src/validation.ts": [
+      "test/unit/telemetry/metrics-guard.test.ts",
       "test/unit/validation.test.ts"
     ]
   },
@@ -132,10 +143,6 @@
     "test/unit/errors.test.ts": [
       "src/errors.ts"
     ],
-    "test/unit/evaluate-matrix.test.ts": [
-      "src/tool-handlers.ts",
-      "src/handler-utils.ts"
-    ],
     "test/unit/expression-cache.test.ts": [
       "src/expression-cache.ts"
     ],
@@ -162,6 +169,23 @@
     "test/unit/solver.test.ts": [
       "src/tool-handlers.ts",
       "src/handler-utils.ts"
+    ],
+    "test/unit/telemetry/metrics-guard.test.ts": [
+      "src/tool-handlers.ts",
+      "src/handler-utils.ts",
+      "src/expression-cache.ts",
+      "src/rate-limiter.ts",
+      "src/validation.ts",
+      "src/errors.ts",
+      "src/telemetry/metrics.ts"
+    ],
+    "test/unit/telemetry/metrics-wiring.test.ts": [
+      "src/telemetry/metrics.ts",
+      "src/handler-utils.ts",
+      "src/errors.ts",
+      "src/tool-handlers.ts",
+      "src/expression-cache.ts",
+      "src/rate-limiter.ts"
     ],
     "test/unit/telemetry/metrics.test.ts": [
       "src/telemetry/metrics.ts"
