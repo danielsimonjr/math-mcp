@@ -15,7 +15,7 @@
  */
 
 import { logger } from './utils.js';
-import { recordCacheOperation } from './telemetry/metrics.js';
+import { recordCacheOperation, safeRecord } from './telemetry/metrics.js';
 
 /**
  * Cache entry structure
@@ -187,9 +187,8 @@ export function getCachedExpression<T>(
 ): T {
   const key = generateCacheKey(expression, scope);
   const cached = expressionCache.get(key);
-  recordCacheOperation('expression', cached !== undefined, expressionCache.getStats().size);
-
   if (cached !== undefined) {
+    recordCacheResult(true);
     logger.debug('Expression cache hit', {
       expression: expression.substring(0, 50),
       ...expressionCache.getStats(),
@@ -201,10 +200,21 @@ export function getCachedExpression<T>(
     expression: expression.substring(0, 50),
   });
 
-  const value = computeFn();
-  expressionCache.set(key, value);
+  try {
+    const value = computeFn();
+    expressionCache.set(key, value);
+    return value;
+  } finally {
+    // Record after the store, so that the size gauge includes the new entry.
+    recordCacheResult(false);
+  }
+}
 
-  return value;
+/** Records one expression-cache lookup with the current cache size. */
+function recordCacheResult(hit: boolean): void {
+  safeRecord('recordCacheOperation', () =>
+    recordCacheOperation('expression', hit, expressionCache.getStats().size)
+  );
 }
 
 /**

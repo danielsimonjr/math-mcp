@@ -257,6 +257,31 @@ export function recordCacheOperation(type: string, hit: boolean, size?: number):
 }
 
 /**
+ * Runs one recorder call and swallows its failure.
+ *
+ * A metrics failure must not change a tool result or replace an original
+ * error. The function logs the failure at warn level and returns.
+ *
+ * @param name - Recorder name, for the log entry
+ * @param record - The recorder call to run
+ *
+ * @example
+ * ```typescript
+ * safeRecord('recordRateLimitHit', () => recordRateLimitHit());
+ * ```
+ */
+export function safeRecord(name: string, record: () => void): void {
+  try {
+    record();
+  } catch (error) {
+    logger.warn('Metrics recorder failed', {
+      recorder: name,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+/**
  * Helper function to record rate limit events.
  *
  * @example

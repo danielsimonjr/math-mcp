@@ -24,7 +24,7 @@
 
 import { logger } from './utils.js';
 import { RateLimitError } from './errors.js';
-import { recordRateLimitHit } from './telemetry/metrics.js';
+import { recordRateLimitHit, safeRecord } from './telemetry/metrics.js';
 
 /**
  * Configuration for rate limiter
@@ -320,7 +320,7 @@ export async function withRateLimit<T>(limiter: RateLimiter, fn: () => Promise<T
   // Check if request is allowed
   if (!limiter.allowRequest()) {
     const stats = limiter.getStats();
-    recordRateLimitHit();
+    safeRecord('recordRateLimitHit', () => recordRateLimitHit());
     throw new RateLimitError('Rate limit exceeded. Please try again later.', stats);
   }
 

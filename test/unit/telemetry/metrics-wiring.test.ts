@@ -15,7 +15,10 @@ import {
   cacheOperations,
   rateLimitHits,
   inputSize,
+  cacheSize,
 } from '../../../src/telemetry/metrics.js';
+import { executeHandler } from '../../../src/handler-utils.js';
+import { TimeoutError } from '../../../src/errors.js';
 import { handleEvaluate, handleDerivative } from '../../../src/tool-handlers.js';
 import { getCachedExpression, expressionCache } from '../../../src/expression-cache.js';
 import { RateLimiter, withRateLimit } from '../../../src/rate-limiter.js';
@@ -80,5 +83,25 @@ describe('the tool handlers update the Prometheus series', () => {
     expect(
       await valueOf(inputSize, { type: 'expression' }, 'math_mcp_input_size_count')
     ).toBeGreaterThanOrEqual(1);
+  });
+
+  it('a TimeoutError counts one timeout, not an error', async () => {
+    await expect(
+      executeHandler({ operationName: 'slow_op' }, async () => {
+        throw new TimeoutError('took too long');
+      })
+    ).rejects.toBeInstanceOf(TimeoutError);
+    expect(await valueOf(operationCount, { operation: 'slow_op', status: 'timeout' })).toBe(1);
+    expect(await valueOf(operationCount, { operation: 'slow_op', status: 'error' })).toBe(0);
+    expect(await valueOf(errorCount, { operation: 'slow_op', type: 'TimeoutError' })).toBe(1);
+  });
+
+  it('the cache_size gauge reads the size after the miss stores its entry', async () => {
+    getCachedExpression('5 + 5', () => 10);
+    expect(await valueOf(cacheSize, { type: 'expression' })).toBe(1);
+    getCachedExpression('6 + 6', () => 12);
+    expect(await valueOf(cacheSize, { type: 'expression' })).toBe(2);
+    getCachedExpression('6 + 6', () => 12);
+    expect(await valueOf(cacheSize, { type: 'expression' })).toBe(2);
   });
 });

@@ -9,7 +9,7 @@
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { logger, perfTracker } from './utils.js';
 import { MathMCPError, TimeoutError } from './errors.js';
-import { recordOperation, recordError } from './telemetry/metrics.js';
+import { recordOperation, recordError, safeRecord } from './telemetry/metrics.js';
 
 /** Tier label of the Prometheus operation series. MathTS computes every call. */
 const METRICS_TIER = 'mathts';
@@ -68,14 +68,20 @@ export async function executeHandler<T>(
 
     const elapsed = performance.now() - startTime;
     perfTracker.recordOperation(options.operationName, elapsed);
-    recordOperation(options.operationName, METRICS_TIER, elapsed, 'success');
+    safeRecord('recordOperation', () =>
+      recordOperation(options.operationName, METRICS_TIER, elapsed, 'success')
+    );
     return result;
   } catch (error) {
     const elapsed = performance.now() - startTime;
     perfTracker.recordOperation(`${options.operationName}_error`, elapsed);
     const status = error instanceof TimeoutError ? 'timeout' : 'error';
-    recordOperation(options.operationName, METRICS_TIER, elapsed, status);
-    recordError(error instanceof Error ? error.name : 'UnknownError', options.operationName);
+    safeRecord('recordOperation', () =>
+      recordOperation(options.operationName, METRICS_TIER, elapsed, status)
+    );
+    safeRecord('recordError', () =>
+      recordError(error instanceof Error ? error.name : 'UnknownError', options.operationName)
+    );
     logger.error(`${options.operationName} failed`, {
       ...options.logContext,
       error: error instanceof Error ? error.message : String(error),
