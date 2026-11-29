@@ -1,8 +1,8 @@
 metadata:
-  name: math-mcp
+  name: '@danielsimonjr/math-mcp'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 42
+  totalFiles: 43
   totalModules: 3
   totalExports: 91
 modules:
@@ -77,6 +77,10 @@ modules:
           imports:
             - logger
           typeOnly: false
+        - file: src/telemetry/metrics.ts
+          imports:
+            - recordCacheOperation
+          typeOnly: false
       exports:
         - LRUCache
         - expressionCache
@@ -96,6 +100,12 @@ modules:
         - file: src/errors.ts
           imports:
             - MathMCPError
+            - TimeoutError
+          typeOnly: false
+        - file: src/telemetry/metrics.ts
+          imports:
+            - recordOperation
+            - recordError
           typeOnly: false
       exports:
         - ToolResponse
@@ -163,6 +173,10 @@ modules:
         - file: src/errors.ts
           imports:
             - RateLimitError
+          typeOnly: false
+        - file: src/telemetry/metrics.ts
+          imports:
+            - recordRateLimitHit
           typeOnly: false
       exports:
         - RateLimiterConfig
@@ -363,6 +377,10 @@ modules:
             - ValidationError
             - SizeLimitError
             - ComplexityError
+          typeOnly: false
+        - file: src/telemetry/metrics.ts
+          imports:
+            - recordInputSize
           typeOnly: false
       exports:
         - LIMITS
@@ -608,6 +626,37 @@ modules:
             - handleSolve
           typeOnly: false
       exports: []
+    test/unit/telemetry/metrics-wiring.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/telemetry/metrics.ts
+          imports:
+            - resetMetrics
+            - operationCount
+            - operationDuration
+            - errorCount
+            - cacheOperations
+            - rateLimitHits
+            - inputSize
+          typeOnly: false
+        - file: src/tool-handlers.ts
+          imports:
+            - handleEvaluate
+            - handleDerivative
+          typeOnly: false
+        - file: src/expression-cache.ts
+          imports:
+            - getCachedExpression
+            - expressionCache
+          typeOnly: false
+        - file: src/rate-limiter.ts
+          imports:
+            - RateLimiter
+            - withRateLimit
+          typeOnly: false
+      exports: []
     test/unit/telemetry/metrics.test.ts:
       externalDependencies:
         - vitest
@@ -673,10 +722,10 @@ modules:
           typeOnly: false
       exports: []
 statistics:
-  totalTypeScriptFiles: 42
-  totalSourceFiles: 42
+  totalTypeScriptFiles: 43
+  totalSourceFiles: 43
   totalModules: 3
-  totalLinesOfCode: 11202
+  totalLinesOfCode: 11303
   totalExports: 91
   entryRoots: 1
   reachableFiles: 15
@@ -687,7 +736,7 @@ statistics:
   typeOnlyCircularDeps: 0
   totalTypeOnlyImports: 0
   noImporterFileCount: 0
-  unusedExportsCount: 14
+  unusedExportsCount: 12
   circularDepsTruncated: false
   runtimeCyclicComponents: 0
   typeOnlyCyclicComponents: 0

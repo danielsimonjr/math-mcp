@@ -54,6 +54,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./utils.js` | `logger` | Import |
+| `./telemetry/metrics.js` | `recordCacheOperation` | Import |
 
 **Exports:**
 - Classes: `LRUCache`
@@ -73,7 +74,8 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./utils.js` | `logger, perfTracker` | Import |
-| `./errors.js` | `MathMCPError` | Import |
+| `./errors.js` | `MathMCPError, TimeoutError` | Import |
+| `./telemetry/metrics.js` | `recordOperation, recordError` | Import |
 
 **Exports:**
 - Interfaces: `HandlerOptions`
@@ -116,6 +118,7 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `./utils.js` | `logger` | Import |
 | `./errors.js` | `RateLimitError` | Import |
+| `./telemetry/metrics.js` | `recordRateLimitHit` | Import |
 
 **Exports:**
 - Classes: `RateLimiter`
@@ -192,6 +195,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./errors.js` | `ValidationError, SizeLimitError, ComplexityError` | Import |
+| `./telemetry/metrics.js` | `recordInputSize` | Import |
 
 **Exports:**
 - Functions:
@@ -305,16 +309,16 @@ The codebase is organized into the following modules:
 |------|--------------|------------|
 | `src/utils` | 3 files | 8 files |
 | `src/tool-handlers` | 6 files | 1 file |
+| `src/telemetry/metrics` | 1 file | 5 files |
 | `src/errors` | 0 files | 5 files |
-| `src/rate-limiter` | 2 files | 2 files |
+| `src/rate-limiter` | 3 files | 2 files |
+| `src/handler-utils` | 3 files | 1 file |
 | `src/telemetry/server` | 3 files | 1 file |
-| `src/handler-utils` | 2 files | 1 file |
+| `src/expression-cache` | 2 files | 1 file |
 | `src/health` | 2 files | 1 file |
 | `src/index` | 3 files | 0 files |
 | `src/register-tools` | 2 files | 1 file |
-| `src/expression-cache` | 1 file | 1 file |
-| `src/telemetry/metrics` | 1 file | 1 file |
-| `src/validation` | 1 file | 1 file |
+| `src/validation` | 2 files | 1 file |
 | `src/math-engine` | 0 files | 1 file |
 | `src/shared/constants` | 0 files | 1 file |
 | `src/shared/logger` | 0 files | 1 file |
@@ -360,8 +364,10 @@ graph TD
     end
 
     N1 --> N8
+    N1 --> N13
     N2 --> N8
     N2 --> N0
+    N2 --> N13
     N3 --> N8
     N3 --> N5
     N10 --> N14
@@ -369,6 +375,7 @@ graph TD
     N10 --> N8
     N5 --> N8
     N5 --> N0
+    N5 --> N13
     N6 --> N5
     N6 --> N7
     N13 --> N8
@@ -385,6 +392,7 @@ graph TD
     N8 --> N12
     N8 --> N11
     N9 --> N0
+    N9 --> N13
 ```
 
 ---
@@ -394,9 +402,9 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 42 |
+| Total Source Files | 43 |
 | Subsystems | 4 |
-| Total Lines of Code | 11202 |
+| Total Lines of Code | 11303 |
 | Total Exports | 91 |
 | Total Re-exports | 4 |
 | Total Classes | 9 |

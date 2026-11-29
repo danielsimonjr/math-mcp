@@ -7,6 +7,18 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The Prometheus series move (#125).** No code in `src/` called the `metrics.ts` recorders, so
+  with `ENABLE_TELEMETRY=true` every custom series on `/metrics` stayed at zero. Now
+  `executeHandler` calls `recordOperation` (status `success`, `error` or `timeout`) and
+  `recordError` for each tool call, `getCachedExpression` calls `recordCacheOperation`,
+  `withRateLimit` calls `recordRateLimitHit` when it rejects a request, and `validateExpression`
+  calls `recordInputSize`. `activeConnections`, `mcpRequests` and `rateLimitQueue` still have no
+  caller. New tests in `test/unit/telemetry/metrics-wiring.test.ts` read the series after
+  production calls. `COMPONENTS.md` and `DATAFLOW.md` describe the callers. The plugin bundle is
+  rebuilt.
+
 ### Removed
 
 - **`src/types.ts`.** The module was empty (`export {};`) and no file imported it. The plugin bundle does not change. The architecture reports are regenerated: 42 files, no orphan. The README tree, `CLAUDE.md` and the `OVERVIEW.md` size table no longer name the file; the area table now matches `file-inventory.json` (src 15, tests 21, tools 6).

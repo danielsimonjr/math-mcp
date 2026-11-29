@@ -330,7 +330,14 @@ Prometheus metrics collection.
 | `math_mcp_active_connections` | Gauge | - | Active connections |
 | `math_mcp_requests_total` | Counter | tool, status | MCP requests |
 
-**No code in `src/` updates these series.** No file calls the `metrics.ts` functions `recordOperation`, `recordError`, `recordCacheOperation`, `recordRateLimitHit` or `recordInputSize` (the `perfTracker.recordOperation` calls in `handler-utils.ts` are the in-process performance tracker of `utils.ts`, not Prometheus), and no file uses `activeConnections`, `mcpRequests` or `rateLimitQueue`. Each custom series therefore stays at zero or empty. Only the default process metrics change.
+These callers update the series:
+
+- `handler-utils.ts` `executeHandler` calls `recordOperation` (tier `mathts`, status `success`, `error` or `timeout`) for each tool call, and `recordError` (the error name) for each failed call.
+- `expression-cache.ts` `getCachedExpression` calls `recordCacheOperation('expression', hit, size)`.
+- `rate-limiter.ts` `withRateLimit` calls `recordRateLimitHit` before it rejects a request.
+- `validation.ts` `validateExpression` calls `recordInputSize('expression', length)`.
+
+No file uses `activeConnections`, `mcpRequests` or `rateLimitQueue`. These three series stay at zero or empty.
 
 Also registers default Node.js process metrics (memory, CPU, event loop) via `promClient.collectDefaultMetrics`.
 

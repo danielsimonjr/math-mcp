@@ -8,7 +8,11 @@
 
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { logger, perfTracker } from './utils.js';
-import { MathMCPError } from './errors.js';
+import { MathMCPError, TimeoutError } from './errors.js';
+import { recordOperation, recordError } from './telemetry/metrics.js';
+
+/** Tier label of the Prometheus operation series. MathTS computes every call. */
+const METRICS_TIER = 'mathts';
 
 /** Standard response format for tool handlers */
 export type ToolResponse = CallToolResult;
@@ -62,10 +66,16 @@ export async function executeHandler<T>(
 
     const result = await execute();
 
-    perfTracker.recordOperation(options.operationName, performance.now() - startTime);
+    const elapsed = performance.now() - startTime;
+    perfTracker.recordOperation(options.operationName, elapsed);
+    recordOperation(options.operationName, METRICS_TIER, elapsed, 'success');
     return result;
   } catch (error) {
-    perfTracker.recordOperation(`${options.operationName}_error`, performance.now() - startTime);
+    const elapsed = performance.now() - startTime;
+    perfTracker.recordOperation(`${options.operationName}_error`, elapsed);
+    const status = error instanceof TimeoutError ? 'timeout' : 'error';
+    recordOperation(options.operationName, METRICS_TIER, elapsed, status);
+    recordError(error instanceof Error ? error.name : 'UnknownError', options.operationName);
     logger.error(`${options.operationName} failed`, {
       ...options.logContext,
       error: error instanceof Error ? error.message : String(error),

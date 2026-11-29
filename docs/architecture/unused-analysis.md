@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 14
+- **Potentially unused exports**: 12
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 10
+  - **Referenced in their own module**: 8
   - **Not classified**: 0
 
 ## Caveats
@@ -62,7 +62,7 @@ No other file imports these names, but their own module uses them.
 - `src/handler-utils.ts`: `HandlerOptions`
 - `src/health.ts`: `HealthCheck`, `HealthResponse`
 - `src/rate-limiter.ts`: `RateLimiterConfig`
-- `src/telemetry/metrics.ts`: `cacheSize`, `errorCount`, `inputSize`, `register`
+- `src/telemetry/metrics.ts`: `cacheSize`, `register`
 - `src/telemetry/server.ts`: `TelemetryServer`, `TelemetryServerConfig`
 
 ## Exports not classified

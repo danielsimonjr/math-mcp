@@ -15,6 +15,7 @@
  */
 
 import { logger } from './utils.js';
+import { recordCacheOperation } from './telemetry/metrics.js';
 
 /**
  * Cache entry structure
@@ -186,6 +187,7 @@ export function getCachedExpression<T>(
 ): T {
   const key = generateCacheKey(expression, scope);
   const cached = expressionCache.get(key);
+  recordCacheOperation('expression', cached !== undefined, expressionCache.getStats().size);
 
   if (cached !== undefined) {
     logger.debug('Expression cache hit', {
