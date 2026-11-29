@@ -31,6 +31,7 @@
     "format:check": "prettier --check \"src/**/*.ts\"",
     "type-check": "tsc --noEmit",
     "graph": "tsx tools/generate-dependency-graph.ts",
+    "docs:deps": "repo-tools map .",
     "prepare": "husky install",
     "prepublishOnly": "bun run type-check && bun run build && bun run test && bun run test:correctness"
   },
@@ -67,6 +68,7 @@
   "devDependencies": {
     "@babel/core": "^8.0.1",
     "@babel/preset-typescript": "^8.0.1",
+    "@danielsimonjr/repo-tools": "2.8.0",
     "@types/node": "26.6.1",
     "@vitest/coverage-v8": "^5.0.5",
     "husky": "9.1.7",

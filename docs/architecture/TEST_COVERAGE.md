@@ -15,7 +15,7 @@
 | Coverage (raw, direct-import) | **73.3%** |
 ---
 
-## Source Files Without Test Coverage
+## Source Files Not Imported By A Test
 
 The following 4 source files are not directly imported by any test file:
 
@@ -31,7 +31,7 @@ The following 4 source files are not directly imported by any test file:
 
 ---
 
-## Source Files With Test Coverage
+## Source Files Imported By A Test
 
 | Source File | Test Files |
 |-------------|------------|
