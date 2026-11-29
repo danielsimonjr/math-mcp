@@ -27,9 +27,17 @@ describe('parseOperationTimeout', () => {
   }
 
   it('every accepted bound is a value vm accepts (control)', () => {
+    // The check is that vm accepts the value, not how fast the call runs. Node starts a
+    // watchdog thread for each call, and under full-suite CPU load the start and stop alone
+    // can take more than 50 ms, so a timeout here is an accepted bound and not a failure.
+    // A value that vm refuses throws ERR_OUT_OF_RANGE or ERR_INVALID_ARG_TYPE instead.
     for (const ok of ['50', '4294967295']) {
       const t = parseOperationTimeout(ok);
-      expect(vm.runInNewContext('1 + 1', {}, { timeout: t })).toBe(2);
+      try {
+        expect(vm.runInNewContext('1 + 1', {}, { timeout: t })).toBe(2);
+      } catch (err) {
+        expect((err as { code?: string }).code).toBe('ERR_SCRIPT_EXECUTION_TIMEOUT');
+      }
     }
   });
 });

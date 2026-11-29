@@ -18,7 +18,7 @@ import {
   handleMatrixOperations,
   handleStatistics,
 } from '../../src/tool-handlers.js';
-import { globalRateLimiter, withRateLimit } from '../../src/rate-limiter.js';
+import { globalRateLimiter, RateLimiter, withRateLimit } from '../../src/rate-limiter.js';
 import { RateLimitError } from '../../src/errors.js';
 
 describe('DoS Protection', () => {
@@ -115,21 +115,21 @@ describe('DoS Protection', () => {
     });
 
     it('should recover after rate limit window', async () => {
-      globalRateLimiter.reset();
+      // A handler call does not pass through the limiter (register-tools wraps it), so
+      // this case drives the limiter itself. A short window keeps the wait small: the
+      // former flood of 100 engine calls plus a 1500 ms sleep ran past the 5000 ms test
+      // timeout under full-suite load, and it never reached the limit.
+      const windowMs = 200;
+      const limiter = new RateLimiter({ maxRequestsPerWindow: 5, windowMs, maxConcurrent: 5 });
+      for (let i = 0; i < 5; i++) {
+        await withRateLimit(limiter, async () => 'ok');
+      }
+      await expect(withRateLimit(limiter, async () => 'ok')).rejects.toBeInstanceOf(RateLimitError);
 
-      // Trigger rate limit
-      const floodRequests = Array(100)
-        .fill(null)
-        .map(() => handleEvaluate({ expression: '3+3' }));
+      // One token refills in windowMs / maxRequestsPerWindow; wait for a full window.
+      await new Promise((resolve) => setTimeout(resolve, windowMs));
 
-      await Promise.allSettled(floodRequests);
-
-      // Wait for rate limit window to reset (typically 1 second)
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      // This request should succeed
-      const result = await handleEvaluate({ expression: '4+4' });
-      expect(result.isError).toBe(false);
+      await expect(withRateLimit(limiter, async () => 'ok')).resolves.toBe('ok');
     });
   });
 
