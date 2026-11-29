@@ -9,6 +9,8 @@ Documentation in reverse chronological order (latest first).
 
 ### Tests
 
+- **Four load-sensitive tests no longer fail under full-suite load.** `vm` measures wall time, so on a loaded machine a correct call takes longer than a 50 ms budget (measured: 65 to 340 ms for `1 + 1` with 11 busy threads on 12 cores). The control cases of `engine-timeout.test.ts` now run at the production budget on the same engine instance, and a new case proves that a correct 200 ms call succeeds. `timed()` now starts its clock before the call (it measured nothing before). The `operation-timeout` control accepts a timeout as proof that `vm` accepted the value. The `dos` recovery test uses a real `RateLimiter` with a 200 ms window (the old flood went to unlimited handlers and ran past 5 s). The two hooks that import the engine cold get a 60 s timeout (the import takes 4.7 to 8.1 s under load).
+
 - **CI runs every test suite.** The `test` job now runs `vitest run` (test/unit and test/security), `test:correctness` and `test:mcp` on each OS and Node version of the matrix. Before, it ran only the integration test, so the vitest suites did not gate a merge.
 
 - **A real-engine test proves the derivative timeout.** `test/unit/engine-timeout-real.test.ts` now

@@ -18,7 +18,7 @@ import {
   handleMatrixOperations,
   handleStatistics,
 } from '../../src/tool-handlers.js';
-import { globalRateLimiter, withRateLimit } from '../../src/rate-limiter.js';
+import { globalRateLimiter, RateLimiter, withRateLimit } from '../../src/rate-limiter.js';
 import { RateLimitError } from '../../src/errors.js';
 
 describe('DoS Protection', () => {
@@ -115,21 +115,19 @@ describe('DoS Protection', () => {
     });
 
     it('should recover after rate limit window', async () => {
-      globalRateLimiter.reset();
+      // A flood of handleEvaluate calls cannot test recovery: the handlers are
+      // not rate-limited (see above), and 100 engine calls on a loaded machine
+      // took longer than the 5 s test timeout. Use the real limiter layer with
+      // a short window instead.
+      const limiter = new RateLimiter({ maxRequestsPerWindow: 2, windowMs: 200 });
+      await withRateLimit(limiter, async () => 'ok');
+      await withRateLimit(limiter, async () => 'ok');
+      await expect(withRateLimit(limiter, async () => 'ok')).rejects.toBeInstanceOf(RateLimitError);
 
-      // Trigger rate limit
-      const floodRequests = Array(100)
-        .fill(null)
-        .map(() => handleEvaluate({ expression: '3+3' }));
+      // One window refills the bucket.
+      await new Promise((resolve) => setTimeout(resolve, 300));
 
-      await Promise.allSettled(floodRequests);
-
-      // Wait for rate limit window to reset (typically 1 second)
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      // This request should succeed
-      const result = await handleEvaluate({ expression: '4+4' });
-      expect(result.isError).toBe(false);
+      await expect(withRateLimit(limiter, async () => 'ok')).resolves.toBe('ok');
     });
   });
 

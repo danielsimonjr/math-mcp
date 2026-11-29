@@ -29,7 +29,14 @@ describe('parseOperationTimeout', () => {
   it('every accepted bound is a value vm accepts (control)', () => {
     for (const ok of ['50', '4294967295']) {
       const t = parseOperationTimeout(ok);
-      expect(vm.runInNewContext('1 + 1', {}, { timeout: t })).toBe(2);
+      // vm rejects a bad option before the script runs (ERR_OUT_OF_RANGE).
+      // A timeout means that vm accepted the value: vm measures wall time, so
+      // a loaded machine can stretch '1 + 1' past 50 ms.
+      try {
+        expect(vm.runInNewContext('1 + 1', {}, { timeout: t })).toBe(2);
+      } catch (err) {
+        expect((err as { code?: string }).code).toBe('ERR_SCRIPT_EXECUTION_TIMEOUT');
+      }
     }
   });
 });
