@@ -125586,7 +125586,7 @@ async function handleSolve(args) {
       const expr = `${parts[0].trim()} - (${parts[1].trim()})`;
       const node2 = math_engine_default.parse(expr);
       validateNode(node2);
-      getCachedExpression(expr, () => node2.compile());
+      getCachedExpression(expr, () => math_engine_default.compileExpr(expr));
       const standardForm = () => {
         try {
           return `${math_engine_default.simplify(expr).toString()} = 0`;

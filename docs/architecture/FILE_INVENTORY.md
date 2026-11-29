@@ -61,7 +61,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/shared/logger.ts` | @danielsimonjr/math-mcp | src | reachable | 128 |
 | `src/telemetry/metrics.ts` | @danielsimonjr/math-mcp | src | reachable | 327 |
 | `src/telemetry/server.ts` | @danielsimonjr/math-mcp | src | reachable | 315 |
-| `src/tool-handlers.ts` | @danielsimonjr/math-mcp | src | reachable | 511 |
+| `src/tool-handlers.ts` | @danielsimonjr/math-mcp | src | reachable | 512 |
 | `src/utils.ts` | @danielsimonjr/math-mcp | src | reachable | 329 |
 | `src/validation.ts` | @danielsimonjr/math-mcp | src | reachable | 583 |
 | `test/correctness-tests.js` | (root) | tests | test | 635 |

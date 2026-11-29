@@ -248,7 +248,8 @@ export async function handleSolve(args: {
       // Parse + security-validate, priming the shared cache with a validated compile.
       const node = math.parse(expr);
       validateNode(node);
-      getCachedExpression(expr, () => node.compile());
+      // Same compiler as safeEvaluate: this entry shares its cache key (#126).
+      getCachedExpression(expr, () => math.compileExpr(expr));
 
       const standardForm = (): string => {
         try {

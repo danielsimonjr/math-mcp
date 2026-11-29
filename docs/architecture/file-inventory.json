@@ -145,7 +145,7 @@
       "package": "@danielsimonjr/math-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 511
+      "loc": 512
     },
     {
       "file": "src/utils.ts",
