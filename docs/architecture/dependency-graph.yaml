@@ -2,7 +2,7 @@ metadata:
   name: '@danielsimonjr/math-mcp'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 44
+  totalFiles: 47
   totalModules: 3
   totalExports: 92
 modules:
@@ -460,6 +460,21 @@ modules:
             - '*'
           typeOnly: false
       exports: []
+    test/security/evaluate-sandbox.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/tool-handlers.ts
+          imports:
+            - handleEvaluate
+            - withErrorHandling
+          typeOnly: false
+        - file: src/errors.ts
+          imports:
+            - ValidationError
+          typeOnly: false
+      exports: []
     test/security/fuzzing.test.ts:
       externalDependencies:
         - vitest
@@ -522,6 +537,25 @@ modules:
             - ComplexityError
             - RateLimitError
           typeOnly: false
+      exports: []
+    test/unit/evaluate-matrix.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/tool-handlers.ts
+          imports:
+            - handleEvaluate
+          typeOnly: false
+      exports: []
+    test/unit/evaluate-server.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies:
+        - node:child_process
+        - node:fs
+        - node:path
+      internalDependencies: []
       exports: []
     test/unit/expression-cache.test.ts:
       externalDependencies:
@@ -770,10 +804,10 @@ modules:
           typeOnly: false
       exports: []
 statistics:
-  totalTypeScriptFiles: 44
-  totalSourceFiles: 44
+  totalTypeScriptFiles: 47
+  totalSourceFiles: 47
   totalModules: 3
-  totalLinesOfCode: 11464
+  totalLinesOfCode: 11830
   totalExports: 92
   entryRoots: 1
   reachableFiles: 15

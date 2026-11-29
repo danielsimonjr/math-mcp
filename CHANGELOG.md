@@ -36,6 +36,30 @@ Documentation in reverse chronological order (latest first).
   (`compileExpr`), which is correct. `safeEvaluate` still validates the parsed tree, and now
   compiles with `math.compileExpr`. New tests in `test/unit/evaluate-matrix.test.ts`. The plugin
   bundle is rebuilt.
+- **The evaluate tool no longer returns a Promise or ends the server.** In the scope of
+  `compileExpr`, 34 names are `async` functions, among them the ComputePool `transpose`, `outer`,
+  `matmul` and `matvec`. `transpose([[1,2],[3,4]])` returned `"[object Promise]"`, the Promise
+  rejected, and the unhandled rejection ended the server with exit code 1. `terminatePool()` and
+  `initializePool()` ran. `safeEvaluate` now reads these names from the engine at the first call.
+  When the engine instance has a synchronous function of the same name (`transpose`), evaluation
+  uses it. `validateNode` rejects every other name with "Function 'x' is not allowed". A result
+  that is a Promise is rejected. New tests: `test/security/evaluate-sandbox.test.ts` and
+  `test/unit/evaluate-server.test.ts`, which runs `dist/index.js` and the plugin bundle as
+  processes.
+- **`validateNode` reads the whole expression tree.** It did not read the object of an accessor,
+  the callee of a call or the values of an object literal. On master `{a:createUnit}.a("zz")`
+  created a unit and `{b:(f(x)=x)}.b` accepted a function definition. The check now visits every
+  child node and rejects a reference to a forbidden function also when it is not called. Property
+  access (`constructor`, `__proto__`, `name`) is blocked by the engine compiler on both paths; the
+  move to `compileExpr` did not change it. `compileExpr` parses the string again, and the parser
+  is deterministic, so the security tests carry the equivalence of the two trees.
+- **Behavior change: `simplify`, `derivative` and `chain` are rejected inside `evaluate`.** Before
+  #126, `evaluate` computed `simplify("x+x")` and `derivative("x^2","x")`. The validator of
+  `compileExpr` forbids these calls and has no opt-out, and the branch reported its own message
+  ("Security: call to forbidden function ... Pass `{ unsafe: true }` to opt out"), which names an
+  option the tool does not have. Decision: keep the rejection, and report it with the sandbox
+  message "Function 'simplify' is not allowed" and the `ValidationError` type. Use the
+  `simplify` and `derivative` tools.
 
 - **Docs no longer name the deleted `src/types.ts`.** `docs/STYLE_GUIDE.md` (layout tree and review
   checklist), `docs/PRODUCT_SPECIFICATION.md` and `docs/TEST_VERIFICATION_PLAN.md` (layout trees)

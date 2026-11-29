@@ -125525,24 +125525,59 @@ var FORBIDDEN_FUNCTIONS2 = /* @__PURE__ */ new Set([
   "evaluate",
   "parse",
   "compile",
-  "help"
+  "help",
+  // The engine validator of `compileExpr` also rejects these three. Reject
+  // them here first, so the user sees the sandbox message and error type.
+  "simplify",
+  "derivative",
+  "chain"
 ]);
+function isAsyncFunction(fn) {
+  return typeof fn === "function" && fn.constructor?.name === "AsyncFunction";
+}
+var asyncNames;
+function getAsyncBoundNames() {
+  if (asyncNames) return asyncNames;
+  const rebind = {};
+  const blocked = /* @__PURE__ */ new Set();
+  for (const name254 of Object.keys(math_engine_default)) {
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name254)) continue;
+    let bound;
+    try {
+      bound = math_engine_default.compileExpr(name254).evaluate({});
+    } catch {
+      continue;
+    }
+    if (!isAsyncFunction(bound)) continue;
+    const own2 = math_engine_default[name254];
+    if (typeof own2 === "function" && !isAsyncFunction(own2)) rebind[name254] = own2;
+    else blocked.add(name254);
+  }
+  asyncNames = { rebind, blocked };
+  return asyncNames;
+}
+function childNodes(n) {
+  const children = [];
+  if (typeof n.forEach === "function") n.forEach((child) => children.push(child));
+  for (const key2 of ["fn", "object", "index", "content"]) {
+    const child = n[key2];
+    if (child && typeof child === "object" && !children.includes(child)) children.push(child);
+  }
+  return children;
+}
 function validateNode(n) {
   if (!n?.type) return;
-  if (!ALLOWED_NODE_TYPES.has(n.type)) {
-    throw new ValidationError(`Unsafe operation detected: ${n.type} is not allowed`);
-  }
-  if (n.type === "FunctionNode" && FORBIDDEN_FUNCTIONS2.has(n.fn?.name || n.name)) {
-    throw new ValidationError(`Function '${n.fn?.name || n.name}' is not allowed`);
-  }
   if (n.type === "AssignmentNode" || n.type === "FunctionAssignmentNode") {
     throw new ValidationError("Assignment operations are not allowed");
   }
-  n.args?.forEach?.(validateNode);
-  if (n.content) validateNode(n.content);
-  if (n.index) validateNode(n.index);
-  n.items?.forEach?.(validateNode);
-  n.blocks?.forEach?.((b) => b.node && validateNode(b.node));
+  if (!ALLOWED_NODE_TYPES.has(n.type)) {
+    throw new ValidationError(`Unsafe operation detected: ${n.type} is not allowed`);
+  }
+  const name254 = n.type === "SymbolNode" ? n.name : n.type === "FunctionNode" ? n.fn?.name || n.name : void 0;
+  if (typeof name254 === "string" && (FORBIDDEN_FUNCTIONS2.has(name254) || getAsyncBoundNames().blocked.has(name254))) {
+    throw new ValidationError(`Function '${name254}' is not allowed`);
+  }
+  childNodes(n).forEach(validateNode);
 }
 function safeEvaluate(expression, scope) {
   const compiled = getCachedExpression(
@@ -125553,7 +125588,14 @@ function safeEvaluate(expression, scope) {
     },
     scope
   );
-  return compiled.evaluate(scope);
+  const result = compiled.evaluate({ ...scope, ...getAsyncBoundNames().rebind });
+  if (result && typeof result.then === "function") {
+    result.catch(() => void 0);
+    throw new ValidationError(
+      "The expression returned a Promise; asynchronous functions are not allowed"
+    );
+  }
+  return result;
 }
 async function handleEvaluate(args) {
   return executeHandler(

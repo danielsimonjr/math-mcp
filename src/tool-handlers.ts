@@ -54,43 +54,112 @@ const FORBIDDEN_FUNCTIONS = new Set([
   'parse',
   'compile',
   'help',
+  // The engine validator of `compileExpr` also rejects these three. Reject
+  // them here first, so the user sees the sandbox message and error type.
+  'simplify',
+  'derivative',
+  'chain',
 ]);
+
+/** Returns true when `fn` is an `async function`. */
+function isAsyncFunction(fn: unknown): boolean {
+  return typeof fn === 'function' && fn.constructor?.name === 'AsyncFunction';
+}
+
+/**
+ * The names that the scope of `math.compileExpr` binds to asynchronous
+ * functions (for example the ComputePool `transpose`, `matmul`, `matvec` and
+ * `outer`). A call returns a Promise, and a rejected Promise ends the server.
+ *
+ * - `rebind`: the engine instance has a synchronous function of the same name.
+ *   Evaluation uses that function.
+ * - `blocked`: no synchronous function exists. `validateNode` rejects the name.
+ *
+ * The sets come from the engine at the first evaluation, not from a list.
+ */
+let asyncNames: { rebind: Record<string, unknown>; blocked: Set<string> } | undefined;
+
+/** Returns the async-bound names of the compileExpr scope (computed once). */
+function getAsyncBoundNames(): { rebind: Record<string, unknown>; blocked: Set<string> } {
+  if (asyncNames) return asyncNames;
+  const rebind: Record<string, unknown> = {};
+  const blocked = new Set<string>();
+  for (const name of Object.keys(math)) {
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) continue;
+    let bound: unknown;
+    try {
+      bound = math.compileExpr(name).evaluate({});
+    } catch {
+      continue;
+    }
+    if (!isAsyncFunction(bound)) continue;
+    const own = math[name];
+    if (typeof own === 'function' && !isAsyncFunction(own)) rebind[name] = own;
+    else blocked.add(name);
+  }
+  asyncNames = { rebind, blocked };
+  return asyncNames;
+}
+
+/** Returns the child nodes of `n`: every child that `forEach` gives, and the callee and object. */
+function childNodes(n: any): any[] {
+  const children: any[] = [];
+  if (typeof n.forEach === 'function') n.forEach((child: any) => children.push(child));
+  for (const key of ['fn', 'object', 'index', 'content']) {
+    const child = n[key];
+    if (child && typeof child === 'object' && !children.includes(child)) children.push(child);
+  }
+  return children;
+}
 
 function validateNode(n: any): void {
   if (!n?.type) return;
-
-  if (!ALLOWED_NODE_TYPES.has(n.type)) {
-    throw new ValidationError(`Unsafe operation detected: ${n.type} is not allowed`);
-  }
-
-  if (n.type === 'FunctionNode' && FORBIDDEN_FUNCTIONS.has(n.fn?.name || n.name)) {
-    throw new ValidationError(`Function '${n.fn?.name || n.name}' is not allowed`);
-  }
 
   if (n.type === 'AssignmentNode' || n.type === 'FunctionAssignmentNode') {
     throw new ValidationError('Assignment operations are not allowed');
   }
 
-  // Recursively validate children
-  n.args?.forEach?.(validateNode);
-  if (n.content) validateNode(n.content);
-  if (n.index) validateNode(n.index);
-  n.items?.forEach?.(validateNode);
-  n.blocks?.forEach?.((b: any) => b.node && validateNode(b.node));
+  if (!ALLOWED_NODE_TYPES.has(n.type)) {
+    throw new ValidationError(`Unsafe operation detected: ${n.type} is not allowed`);
+  }
+
+  // A SymbolNode is the name of a call (`f(x)`) or a reference to a function
+  // value (`[f][1](x)`). Both forms must be rejected.
+  const name =
+    n.type === 'SymbolNode' ? n.name : n.type === 'FunctionNode' ? n.fn?.name || n.name : undefined;
+  if (
+    typeof name === 'string' &&
+    (FORBIDDEN_FUNCTIONS.has(name) || getAsyncBoundNames().blocked.has(name))
+  ) {
+    throw new ValidationError(`Function '${name}' is not allowed`);
+  }
+
+  childNodes(n).forEach(validateNode);
 }
 
 function safeEvaluate(expression: string, scope: Record<string, number>): any {
   const compiled = getCachedExpression(
     expression,
     () => {
-      validateNode(math.parse(expression));
       // `compileExpr` is the compiler of `math.evaluate`. `node.compile()`
       // builds a wrong matrix from an ArrayNode (#126), so do not use it here.
+      // `compileExpr` parses the string again. The parser is deterministic, so
+      // it builds the same tree that `validateNode` read; the security tests
+      // in test/security/evaluate-sandbox.test.ts hold that.
+      validateNode(math.parse(expression));
       return math.compileExpr(expression);
     },
     scope
   );
-  return compiled.evaluate(scope);
+  // The synchronous functions come last, so a scope key cannot replace them.
+  const result = compiled.evaluate({ ...scope, ...getAsyncBoundNames().rebind });
+  if (result && typeof (result as any).then === 'function') {
+    (result as Promise<unknown>).catch(() => undefined);
+    throw new ValidationError(
+      'The expression returned a Promise; asynchronous functions are not allowed'
+    );
+  }
+  return result;
 }
 
 // ============================================================================

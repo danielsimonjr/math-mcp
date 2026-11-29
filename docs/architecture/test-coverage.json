@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 15,
-    "totalTestFiles": 20,
+    "totalTestFiles": 23,
     "testedCount": 11,
     "untestedCount": 4,
     "coveragePercent": "73.3",
@@ -39,6 +39,7 @@
   "coverageMap": {
     "src/errors.ts": [
       "test/security/dos.test.ts",
+      "test/security/evaluate-sandbox.test.ts",
       "test/unit/errors.test.ts",
       "test/unit/handler-utils.test.ts",
       "test/unit/rate-limiter.test.ts",
@@ -55,10 +56,12 @@
     "src/handler-utils.ts": [
       "test/security/bounds.test.ts",
       "test/security/dos.test.ts",
+      "test/security/evaluate-sandbox.test.ts",
       "test/security/fuzzing.test.ts",
       "test/security/injection.test.ts",
       "test/unit/engine-timeout-real.test.ts",
       "test/unit/engine-timeout.test.ts",
+      "test/unit/evaluate-matrix.test.ts",
       "test/unit/handler-utils.test.ts",
       "test/unit/solver.test.ts",
       "test/unit/telemetry/metrics-guard.test.ts",
@@ -94,10 +97,12 @@
     "src/tool-handlers.ts": [
       "test/security/bounds.test.ts",
       "test/security/dos.test.ts",
+      "test/security/evaluate-sandbox.test.ts",
       "test/security/fuzzing.test.ts",
       "test/security/injection.test.ts",
       "test/unit/engine-timeout-real.test.ts",
       "test/unit/engine-timeout.test.ts",
+      "test/unit/evaluate-matrix.test.ts",
       "test/unit/solver.test.ts",
       "test/unit/telemetry/metrics-guard.test.ts",
       "test/unit/telemetry/metrics-wiring.test.ts"
@@ -124,6 +129,11 @@
       "src/utils.ts",
       "src/shared/logger.ts"
     ],
+    "test/security/evaluate-sandbox.test.ts": [
+      "src/tool-handlers.ts",
+      "src/handler-utils.ts",
+      "src/errors.ts"
+    ],
     "test/security/fuzzing.test.ts": [
       "src/tool-handlers.ts",
       "src/handler-utils.ts"
@@ -143,6 +153,11 @@
     "test/unit/errors.test.ts": [
       "src/errors.ts"
     ],
+    "test/unit/evaluate-matrix.test.ts": [
+      "src/tool-handlers.ts",
+      "src/handler-utils.ts"
+    ],
+    "test/unit/evaluate-server.test.ts": [],
     "test/unit/expression-cache.test.ts": [
       "src/expression-cache.ts"
     ],
