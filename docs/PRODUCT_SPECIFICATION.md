@@ -142,7 +142,6 @@ math-mcp/
 │   ├── expression-cache.ts       # LRU cache for parsed/evaluated expressions
 │   ├── health.ts                 # Health check system
 │   ├── errors.ts                 # Error types
-│   ├── types.ts                  # Shared TypeScript types
 │   ├── shared/                   # constants.ts, logger.ts
 │   └── telemetry/                # metrics.ts, server.ts (Prometheus + health)
 │

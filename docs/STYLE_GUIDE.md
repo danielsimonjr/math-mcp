@@ -339,7 +339,6 @@ math-mcp/
 │   ├── expression-cache.ts       # Cache for parsed/evaluated expressions
 │   ├── health.ts                 # Health check system (Kubernetes-compatible probes)
 │   ├── errors.ts                 # Error types
-│   ├── types.ts                  # Shared TypeScript types
 │   ├── shared/                   # constants.ts, logger.ts (LOG_LEVEL-driven)
 │   └── telemetry/                # metrics.ts (Prometheus), server.ts (port 9090: /metrics, /health)
 │
@@ -633,7 +632,7 @@ with the current src/ layout and MathTS-based engine references.
 - [ ] Proper use of async/await
 - [ ] MCP responses formatted correctly
 - [ ] Server name is "math-mcp" (not "mathjs-mcp")
-- [ ] Shared types imported from `src/types.ts`
+- [ ] A type is defined in the module that owns it (there is no shared `src/types.ts`)
 
 ### Performance
 
