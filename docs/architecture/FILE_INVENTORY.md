@@ -73,7 +73,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/security/fuzzing.test.ts` | (root) | tests | test | 442 |
 | `test/security/injection.test.ts` | (root) | tests | test | 472 |
 | `test/unit/engine-timeout-real.test.ts` | (root) | tests | test | 51 |
-| `test/unit/engine-timeout.test.ts` | (root) | tests | test | 106 |
+| `test/unit/engine-timeout.test.ts` | (root) | tests | test | 123 |
 | `test/unit/errors.test.ts` | (root) | tests | test | 329 |
 | `test/unit/evaluate-doc-examples.test.ts` | (root) | tests | test | 120 |
 | `test/unit/evaluate-matrix.test.ts` | (root) | tests | test | 46 |
@@ -85,7 +85,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/unit/rate-limiter.test.ts` | (root) | tests | test | 670 |
 | `test/unit/shared/constants.test.ts` | (root) | tests | test | 111 |
 | `test/unit/shared/logger.test.ts` | (root) | tests | test | 198 |
-| `test/unit/shared/operation-timeout.test.ts` | (root) | tests | test | 48 |
+| `test/unit/shared/operation-timeout.test.ts` | (root) | tests | test | 56 |
 | `test/unit/solver.test.ts` | (root) | tests | test | 93 |
 | `test/unit/telemetry/metrics-guard.test.ts` | (root) | tests | test | 81 |
 | `test/unit/telemetry/metrics-wiring.test.ts` | (root) | tests | test | 107 |

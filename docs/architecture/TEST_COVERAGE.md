@@ -38,7 +38,7 @@ The following 3 source files are not directly imported by any test file:
 | `src/expression-cache.ts` | `expression-cache.test.ts`, `metrics-guard.test.ts`, `metrics-wiring.test.ts` |
 | `src/handler-utils.ts` | `bounds.test.ts`, `dos.test.ts`, `evaluate-sandbox.test.ts`, `fuzzing.test.ts`, `injection.test.ts`, `engine-timeout-real.test.ts`, `engine-timeout.test.ts`, `evaluate-doc-examples.test.ts`, `evaluate-matrix.test.ts`, `evaluate-scan.test.ts`, `handler-utils.test.ts`, `solver.test.ts`, `metrics-guard.test.ts`, `metrics-wiring.test.ts` |
 | `src/health.ts` | `health.test.ts` |
-| `src/math-engine.ts` | `evaluate-scan.test.ts` |
+| `src/math-engine.ts` | `engine-timeout.test.ts`, `evaluate-scan.test.ts` |
 | `src/rate-limiter.ts` | `dos.test.ts`, `rate-limiter.test.ts`, `metrics-guard.test.ts`, `metrics-wiring.test.ts` |
 | `shared/constants.ts` | `constants.test.ts`, `operation-timeout.test.ts` |
 | `shared/logger.ts` | `dos.test.ts`, `logger.test.ts`, `utils.test.ts` |
@@ -59,7 +59,7 @@ The following 3 source files are not directly imported by any test file:
 | `security/fuzzing.test.ts` | 2 files |
 | `security/injection.test.ts` | 2 files |
 | `unit/engine-timeout-real.test.ts` | 2 files |
-| `unit/engine-timeout.test.ts` | 2 files |
+| `unit/engine-timeout.test.ts` | 3 files |
 | `unit/errors.test.ts` | 1 files |
 | `unit/evaluate-doc-examples.test.ts` | 2 files |
 | `unit/evaluate-matrix.test.ts` | 2 files |
