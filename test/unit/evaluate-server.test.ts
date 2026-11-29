@@ -82,7 +82,6 @@ async function until(check: () => boolean, ms: number, what: string): Promise<vo
   }
 }
 
-/** Starts the server, waits for its ready line, and initializes the session. */
 /** A started server: the process, its state, the responses by id, and a call sender. */
 interface Server {
   proc: ChildProcessWithoutNullStreams;
@@ -91,6 +90,7 @@ interface Server {
   call: (id: number, expression: string) => boolean;
 }
 
+/** Starts the server, waits for its ready line, and initializes the session. */
 async function startServer(entry: string, env: Record<string, string> = {}): Promise<Server> {
   const file = resolve(ROOT, entry);
   expect(existsSync(file), `${entry} is missing: build it first`).toBe(true);

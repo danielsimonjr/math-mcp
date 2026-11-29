@@ -3,7 +3,7 @@
  * @description The scan of the engine scope runs when the module loads, not
  * inside the timeout of the first evaluate request.
  *
- * Before, the first evaluate call compiled each engine name (about 750
+ * Before, the first evaluate call compiled each engine name (1088
  * calls of `math.compileExpr`) inside `runWithTimeout`. An interrupted scan
  * was not kept, so at `OPERATION_TIMEOUT=200` each call timed out again.
  */
