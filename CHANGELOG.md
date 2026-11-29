@@ -9,6 +9,8 @@ Documentation in reverse chronological order (latest first).
 
 ### Tests
 
+- **CI runs every test suite.** The `test` job now runs `vitest run` (test/unit and test/security), `test:correctness` and `test:mcp` on each OS and Node version of the matrix. Before, it ran only the integration test, so the vitest suites did not gate a merge.
+
 - **A real-engine test proves the derivative timeout.** `test/unit/engine-timeout-real.test.ts` now
   runs `derivative` of a 40-term polynomial to the 6th power on the real engine, with no mock. The
   call runs for more than 60 s without the bound (measured), and the test expects a `TimeoutError`

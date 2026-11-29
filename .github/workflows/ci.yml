@@ -68,6 +68,18 @@ jobs:
       - name: Run integration tests
         run: bun run test
 
+      # One vitest run covers test/unit/** and test/security/** (`test:security` is a subset).
+      # It runs after the build because server tests spawn dist/index.js. The bundle
+      # plugin/bundle/index.mjs is committed, and the lint job checks it against a fresh build.
+      - name: Run vitest unit and security suites
+        run: bunx vitest run
+
+      - name: Run correctness tests
+        run: bun run test:correctness
+
+      - name: Run MCP protocol smoke test
+        run: bun run test:mcp
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
