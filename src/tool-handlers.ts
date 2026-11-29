@@ -66,23 +66,89 @@ function isAsyncFunction(fn: unknown): boolean {
   return typeof fn === 'function' && fn.constructor?.name === 'AsyncFunction';
 }
 
-/**
- * The names that the scope of `math.compileExpr` binds to asynchronous
- * functions (for example the ComputePool `transpose`, `matmul`, `matvec` and
- * `outer`). A call returns a Promise, and a rejected Promise ends the server.
- *
- * - `rebind`: the engine instance has a synchronous function of the same name.
- *   Evaluation uses that function.
- * - `blocked`: no synchronous function exists. `validateNode` rejects the name.
- *
- * The sets come from the engine at the first evaluation, not from a list.
- */
-let asyncNames: { rebind: Record<string, unknown>; blocked: Set<string> } | undefined;
+/** The error for a function call that returned a Promise. */
+const PROMISE_MESSAGE = 'The expression returned a Promise; asynchronous functions are not allowed';
 
-/** Returns the async-bound names of the compileExpr scope (computed once). */
-function getAsyncBoundNames(): { rebind: Record<string, unknown>; blocked: Set<string> } {
-  if (asyncNames) return asyncNames;
-  const rebind: Record<string, unknown> = {};
+/**
+ * Returns a function that calls `target` and rejects a Promise return.
+ *
+ * The Promise gets a `.catch`, so its rejection is handled and cannot end the
+ * process. The check reads the return value of each call, so it also finds a
+ * Promise that a later step puts inside an array or passes as an argument.
+ */
+function rejectPromises(target: (...args: unknown[]) => unknown): (...args: unknown[]) => unknown {
+  const guarded = function (this: unknown, ...args: unknown[]): unknown {
+    const result = target.apply(this, args);
+    if (result && typeof (result as { then?: unknown }).then === 'function') {
+      (result as Promise<unknown>).catch(() => undefined);
+      throw new ValidationError(PROMISE_MESSAGE);
+    }
+    return result;
+  };
+  // Keep the shape of the target: `map(A, f)` reads `f.length`, and a typed
+  // function carries its signatures as own properties.
+  for (const key of Reflect.ownKeys(target)) {
+    if (key === 'prototype' || key === 'caller' || key === 'arguments') continue;
+    const d = Object.getOwnPropertyDescriptor(target, key);
+    if (d) Object.defineProperty(guarded, key, { ...d, configurable: true });
+  }
+  return guarded;
+}
+
+/**
+ * Returns true when `value`, or an element of an array or matrix in it, is a
+ * Promise. Each Promise found gets a `.catch`. The guarded scope rejects a
+ * Promise return of a call; this check also covers a Promise that a rawArgs
+ * function (for example `map`) returns from its callback.
+ */
+function containsPromise(value: unknown, depth: number): boolean {
+  if (value && typeof (value as { then?: unknown }).then === 'function') {
+    (value as Promise<unknown>).catch(() => undefined);
+    return true;
+  }
+  if (depth > 64 || !value || typeof value !== 'object') return false;
+  const items = Array.isArray(value) ? value : (value as { _data?: unknown })._data;
+  if (!Array.isArray(items)) return false;
+  let found = false;
+  for (const item of items) if (containsPromise(item, depth + 1)) found = true;
+  return found;
+}
+
+/**
+ * The transpose of a 1-D vector is the vector (as the evaluate tool gave
+ * before #126). The instance `math.transpose` cannot read a 1-D input.
+ */
+function transposeVector(own: (x: unknown) => unknown): (x: unknown) => unknown {
+  return (x: unknown) => {
+    const vector = Array.isArray(x)
+      ? !Array.isArray(x[0])
+      : typeof (x as any)?.size === 'function' && (x as any).size().length === 1;
+    return vector ? x : own(x);
+  };
+}
+
+/**
+ * The evaluate scope of guarded functions, and the names that are rejected.
+ *
+ * The scope of `math.compileExpr` binds some names to `async function`s (for
+ * example the ComputePool `outer`, `matmul` and `matvec`) and some names to
+ * ordinary functions that return a Promise (for example `parallelStatDistance`).
+ * A Promise that rejects later ends the server.
+ *
+ * - `scope`: every function of the compileExpr scope, wrapped by
+ *   {@link rejectPromises}. An async function with a synchronous instance
+ *   function of the same name (`transpose`) uses the instance function.
+ * - `blocked`: an async function with no synchronous equivalent. `validateNode`
+ *   rejects the name, so the function never runs.
+ *
+ * A function with `rawArgs` takes parse nodes, and the compiler never reads
+ * its scope entry; it is not wrapped.
+ *
+ * The scan runs once, when this module loads, and not inside the timeout of a
+ * request.
+ */
+const ENGINE_GUARD = ((): { scope: Record<string, unknown>; blocked: Set<string> } => {
+  const scope: Record<string, unknown> = {};
   const blocked = new Set<string>();
   for (const name of Object.keys(math)) {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) continue;
@@ -92,14 +158,20 @@ function getAsyncBoundNames(): { rebind: Record<string, unknown>; blocked: Set<s
     } catch {
       continue;
     }
-    if (!isAsyncFunction(bound)) continue;
-    const own = math[name];
-    if (typeof own === 'function' && !isAsyncFunction(own)) rebind[name] = own;
-    else blocked.add(name);
+    if (typeof bound !== 'function' || (bound as { rawArgs?: boolean }).rawArgs) continue;
+    let target = bound as (...args: unknown[]) => unknown;
+    if (isAsyncFunction(bound)) {
+      const own = math[name];
+      if (typeof own !== 'function' || isAsyncFunction(own)) {
+        blocked.add(name);
+        continue;
+      }
+      target = name === 'transpose' ? transposeVector(own) : own;
+    }
+    scope[name] = rejectPromises(target);
   }
-  asyncNames = { rebind, blocked };
-  return asyncNames;
-}
+  return { scope, blocked };
+})();
 
 /** Returns the child nodes of `n`: every child that `forEach` gives, and the callee and object. */
 function childNodes(n: any): any[] {
@@ -129,12 +201,20 @@ function validateNode(n: any): void {
     n.type === 'SymbolNode' ? n.name : n.type === 'FunctionNode' ? n.fn?.name || n.name : undefined;
   if (
     typeof name === 'string' &&
-    (FORBIDDEN_FUNCTIONS.has(name) || getAsyncBoundNames().blocked.has(name))
+    (FORBIDDEN_FUNCTIONS.has(name) || ENGINE_GUARD.blocked.has(name))
   ) {
     throw new ValidationError(`Function '${name}' is not allowed`);
   }
 
   childNodes(n).forEach(validateNode);
+
+  // `[1,2].push(3)` and `[1,2].length` read a JavaScript property of a value.
+  // The tool evaluates mathematics only, so a dot property is rejected. The
+  // check comes after the children, so an unsafe child gives its own message.
+  if (n.type === 'AccessorNode' && n.index?.dotNotation) {
+    const prop = n.index.dimensions?.[0]?.value;
+    throw new ValidationError(`Property access '.${String(prop)}' is not allowed`);
+  }
 }
 
 function safeEvaluate(expression: string, scope: Record<string, number>): any {
@@ -151,14 +231,10 @@ function safeEvaluate(expression: string, scope: Record<string, number>): any {
     },
     scope
   );
-  // The synchronous functions come last, so a scope key cannot replace them.
-  const result = compiled.evaluate({ ...scope, ...getAsyncBoundNames().rebind });
-  if (result && typeof (result as any).then === 'function') {
-    (result as Promise<unknown>).catch(() => undefined);
-    throw new ValidationError(
-      'The expression returned a Promise; asynchronous functions are not allowed'
-    );
-  }
+  // A scope value is a number (validateScope), so a scope key that shares a
+  // function name is that number, as the user wrote it.
+  const result = compiled.evaluate({ ...ENGINE_GUARD.scope, ...scope });
+  if (containsPromise(result, 0)) throw new ValidationError(PROMISE_MESSAGE);
   return result;
 }
 

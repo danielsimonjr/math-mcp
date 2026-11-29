@@ -52,7 +52,7 @@ export function registerMathTools(server: McpServer): void {
     'evaluate',
     {
       description:
-        "Evaluate a mathematical expression. Supports arithmetic, algebra, calculus, matrices, and more. Example: '2 + 2', 'sqrt(16)', 'derivative(x^2, x)', 'det([[1,2],[3,4]])'",
+        "Evaluate a mathematical expression. Supports arithmetic, algebra, calculus, matrices, and more. Example: '2 + 2', 'sqrt(16)', 'sin(pi/2)', 'det([[1,2],[3,4]])'. Use the derivative and simplify tools for symbolic results",
       inputSchema: z.object({
         expression: z.string().describe('Mathematical expression to evaluate'),
         scope: z

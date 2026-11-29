@@ -39,29 +39,48 @@ Documentation in reverse chronological order (latest first).
   compiles with `math.compileExpr`. New tests in `test/unit/evaluate-matrix.test.ts`. The plugin
   bundle is rebuilt.
 - **The evaluate tool no longer returns a Promise or ends the server.** In the scope of
-  `compileExpr`, 34 names are `async` functions, among them the ComputePool `transpose`, `outer`,
-  `matmul` and `matvec`. `transpose([[1,2],[3,4]])` returned `"[object Promise]"`, the Promise
-  rejected, and the unhandled rejection ended the server with exit code 1. `terminatePool()` and
-  `initializePool()` ran. `safeEvaluate` now reads these names from the engine at the first call.
-  When the engine instance has a synchronous function of the same name (`transpose`), evaluation
-  uses it. `validateNode` rejects every other name with "Function 'x' is not allowed". A result
-  that is a Promise is rejected. New tests: `test/security/evaluate-sandbox.test.ts` and
-  `test/unit/evaluate-server.test.ts`, which runs `dist/index.js` and the plugin bundle as
-  processes.
+  `compileExpr`, 34 names are `async` functions (for example the ComputePool `transpose`, `outer`, `matmul`
+  and `matvec`), and other names are ordinary functions that return a Promise (for example
+  `parallelStatDistance`, `parallelConv` and `fftGpuDispatch`). `transpose([[1,2],[3,4]])` and
+  `[parallelStatDistance([1,2],[3])]` returned `"[object Promise]"`, the Promise rejected, and the
+  unhandled rejection ended the server with exit code 1. The check is now by behavior, not by
+  name:
+  - When the module loads, `tool-handlers.ts` reads the function of each name in the
+    `compileExpr` scope once. The scan is outside the timeout of a request. Before, the scan ran
+    inside the timeout of the first call and was kept only when it ended, so at
+    `OPERATION_TIMEOUT=200` two `2+2` calls timed out.
+  - Each function is wrapped. A call that returns a Promise attaches a `.catch` to it and throws
+    a `ValidationError` ("asynchronous functions are not allowed"). The check is on each call, so
+    it finds a Promise inside an array or as an argument. A Promise in the result is also
+    rejected.
+  - An `async` function with no synchronous instance function (`outer`, `matmul`, `matvec`,
+    `terminatePool`) is rejected before it runs: "Function 'x' is not allowed".
+  - `transpose` uses the synchronous instance function. `transpose([1,2,3])` returns the vector,
+    as before #126.
+  - A numeric `scope` value with the name of a function (for example `gamma`) is that value.
+  - The server logs an unhandled rejection and keeps running (`src/index.ts`).
+
+  New tests: `test/security/evaluate-sandbox.test.ts` and `test/unit/evaluate-server.test.ts`,
+  which runs `dist/index.js` and the plugin bundle as processes. The server test waits for the
+  ready line of the server, not for a fixed time.
 - **`validateNode` reads the whole expression tree.** It did not read the object of an accessor,
   the callee of a call or the values of an object literal. On master `{a:createUnit}.a("zz")`
   created a unit and `{b:(f(x)=x)}.b` accepted a function definition. The check now visits every
-  child node and rejects a reference to a forbidden function also when it is not called. Property
-  access (`constructor`, `__proto__`, `name`) is blocked by the engine compiler on both paths; the
-  move to `compileExpr` did not change it. `compileExpr` parses the string again, and the parser
-  is deterministic, so the security tests carry the equivalence of the two trees.
+  child node and rejects a reference to a forbidden function also when it is not called.
+- **Property reads and method calls on values stay rejected.** Before #126 the compiler rejected
+  `[1,2].length` and `[1,2].push(3)` ("No access to property"). `compileExpr` allows them, so the
+  first version of this fix accepted `push`, `sort`, `join`, `flat`, `concat`, `fill`, `reverse`
+  and `.length`. `validateNode` now rejects each dot property: "Property access '.push' is not
+  allowed". `constructor`, `__proto__` and `name` stay blocked. A test covers each name.
 - **Behavior change: `simplify`, `derivative` and `chain` are rejected inside `evaluate`.** Before
   #126, `evaluate` computed `simplify("x+x")` and `derivative("x^2","x")`. The validator of
-  `compileExpr` forbids these calls and has no opt-out, and the branch reported its own message
-  ("Security: call to forbidden function ... Pass `{ unsafe: true }` to opt out"), which names an
-  option the tool does not have. Decision: keep the rejection, and report it with the sandbox
-  message "Function 'simplify' is not allowed" and the `ValidationError` type. Use the
-  `simplify` and `derivative` tools.
+  `compileExpr` forbids these calls and has no opt-out. Decision: keep the rejection, and report
+  it with the sandbox message "Function 'simplify' is not allowed" and the `ValidationError` type.
+  Use the `simplify` and `derivative` tools. The examples that showed `derivative(x^2, x)` inside
+  `evaluate` (`README.md`, the tool description in `src/register-tools.ts`,
+  `plugin/skills/math/SKILL.md`) and the `SKILL.md` error text are corrected. The `ln(e^5)` example
+  in `docs/USER_GUIDE.md` is now `log(e^5)` (`ln` is not a function).
+  `test/unit/evaluate-doc-examples.test.ts` runs every documented evaluate example.
 
 - **Docs no longer name the deleted `src/types.ts`.** `docs/STYLE_GUIDE.md` (layout tree and review
   checklist), `docs/PRODUCT_SPECIFICATION.md` and `docs/TEST_VERIFICATION_PLAN.md` (layout trees)

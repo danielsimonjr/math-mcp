@@ -83,6 +83,19 @@ function logPerformanceStats(): void {
 }
 
 /**
+ * A rejected Promise that no code handles ends a Node process. An evaluate
+ * call can reach asynchronous engine code, so the server logs the rejection
+ * and keeps running. The evaluate guard in tool-handlers.ts rejects such
+ * calls first; this handler is the last line.
+ */
+process.on('unhandledRejection', (reason) => {
+  logger.error('Unhandled promise rejection', {
+    error: reason instanceof Error ? reason.message : String(reason),
+    stack: reason instanceof Error ? reason.stack : undefined,
+  });
+});
+
+/**
  * Main server startup function.
  */
 async function main(): Promise<void> {

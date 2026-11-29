@@ -25,7 +25,9 @@ async function resultOf(expression: string): Promise<unknown> {
 
 /** Records unhandled rejections while a test runs. */
 const rejections: unknown[] = [];
-const onRejection = (e: unknown) => rejections.push(e);
+const onRejection = (e: unknown): void => {
+  rejections.push(e);
+};
 process.on('unhandledRejection', onRejection);
 afterEach(async () => {
   await new Promise((r) => setTimeout(r, 50));
@@ -109,6 +111,52 @@ describe('evaluate: validateNode reads the whole tree', () => {
   it('still reads the scope (control)', async () => {
     const r = await handleEvaluate({ expression: 'x^2', scope: { x: 3 } });
     expect(JSON.parse((r.content[0] as { text: string }).text).result).toBe('9');
+  });
+});
+
+describe('evaluate: property reads and method calls on values', () => {
+  it.each([
+    '[1,2].length',
+    '[1,2].push(3)',
+    '[3,1].sort()',
+    '[1,2].join(",")',
+    '[[1],[2]].flat()',
+    '[1].concat([2])',
+    '[1,2].fill(0)',
+    '[1,2].reverse()',
+    'x.length',
+  ])('rejects %s with a ValidationError', async (expression) => {
+    const p = handleEvaluate({ expression, scope: { x: 1 } });
+    await expect(p).rejects.toThrow(ValidationError);
+    await expect(p).rejects.toThrow(/Property access .* is not allowed/);
+  });
+});
+
+describe('evaluate: a Promise anywhere in the evaluation is rejected', () => {
+  it.each([
+    'parallelStatDistance([1,2],[3])',
+    '[parallelStatDistance([1,2],[3])]',
+    '[[1, parallelStatDistance([1,2],[3])]]',
+    'size(parallelStatDistance([1,2],[3]))',
+    'parallelConv([1,2],[1])',
+    'fftGpuDispatch([1,2,3,4])',
+  ])('rejects %s and leaves no unhandled rejection', async (expression) => {
+    const p = handleEvaluate({ expression });
+    await expect(p).rejects.toThrow(ValidationError);
+    await expect(p).rejects.toThrow(/asynchronous functions are not allowed/);
+  });
+
+  it('transpose of a vector returns the vector (as master did)', async () => {
+    expect(String(await resultOf('transpose([1,2,3])'))).toMatch(/\[1, 2, 3\]/);
+  });
+
+  it('a numeric scope value that shares a function name is the value', async () => {
+    const r = await handleEvaluate({ expression: 'gamma * 3', scope: { gamma: 2 } });
+    expect(JSON.parse((r.content[0] as { text: string }).text).result).toBe('6');
+  });
+
+  it('a function passed as a value still works (control)', async () => {
+    expect(String(await resultOf('map([1,4],sqrt)'))).toMatch(/1, 2/);
   });
 });
 

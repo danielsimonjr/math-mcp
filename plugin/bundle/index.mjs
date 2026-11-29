@@ -125535,10 +125535,43 @@ var FORBIDDEN_FUNCTIONS2 = /* @__PURE__ */ new Set([
 function isAsyncFunction(fn) {
   return typeof fn === "function" && fn.constructor?.name === "AsyncFunction";
 }
-var asyncNames;
-function getAsyncBoundNames() {
-  if (asyncNames) return asyncNames;
-  const rebind = {};
+var PROMISE_MESSAGE = "The expression returned a Promise; asynchronous functions are not allowed";
+function rejectPromises(target) {
+  const guarded = function(...args) {
+    const result = target.apply(this, args);
+    if (result && typeof result.then === "function") {
+      result.catch(() => void 0);
+      throw new ValidationError(PROMISE_MESSAGE);
+    }
+    return result;
+  };
+  for (const key2 of Reflect.ownKeys(target)) {
+    if (key2 === "prototype" || key2 === "caller" || key2 === "arguments") continue;
+    const d = Object.getOwnPropertyDescriptor(target, key2);
+    if (d) Object.defineProperty(guarded, key2, { ...d, configurable: true });
+  }
+  return guarded;
+}
+function containsPromise(value, depth) {
+  if (value && typeof value.then === "function") {
+    value.catch(() => void 0);
+    return true;
+  }
+  if (depth > 64 || !value || typeof value !== "object") return false;
+  const items = Array.isArray(value) ? value : value._data;
+  if (!Array.isArray(items)) return false;
+  let found = false;
+  for (const item of items) if (containsPromise(item, depth + 1)) found = true;
+  return found;
+}
+function transposeVector(own2) {
+  return (x) => {
+    const vector = Array.isArray(x) ? !Array.isArray(x[0]) : typeof x?.size === "function" && x.size().length === 1;
+    return vector ? x : own2(x);
+  };
+}
+var ENGINE_GUARD = (() => {
+  const scope = {};
   const blocked = /* @__PURE__ */ new Set();
   for (const name254 of Object.keys(math_engine_default)) {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name254)) continue;
@@ -125548,14 +125581,20 @@ function getAsyncBoundNames() {
     } catch {
       continue;
     }
-    if (!isAsyncFunction(bound)) continue;
-    const own2 = math_engine_default[name254];
-    if (typeof own2 === "function" && !isAsyncFunction(own2)) rebind[name254] = own2;
-    else blocked.add(name254);
+    if (typeof bound !== "function" || bound.rawArgs) continue;
+    let target = bound;
+    if (isAsyncFunction(bound)) {
+      const own2 = math_engine_default[name254];
+      if (typeof own2 !== "function" || isAsyncFunction(own2)) {
+        blocked.add(name254);
+        continue;
+      }
+      target = name254 === "transpose" ? transposeVector(own2) : own2;
+    }
+    scope[name254] = rejectPromises(target);
   }
-  asyncNames = { rebind, blocked };
-  return asyncNames;
-}
+  return { scope, blocked };
+})();
 function childNodes(n) {
   const children = [];
   if (typeof n.forEach === "function") n.forEach((child) => children.push(child));
@@ -125574,10 +125613,14 @@ function validateNode(n) {
     throw new ValidationError(`Unsafe operation detected: ${n.type} is not allowed`);
   }
   const name254 = n.type === "SymbolNode" ? n.name : n.type === "FunctionNode" ? n.fn?.name || n.name : void 0;
-  if (typeof name254 === "string" && (FORBIDDEN_FUNCTIONS2.has(name254) || getAsyncBoundNames().blocked.has(name254))) {
+  if (typeof name254 === "string" && (FORBIDDEN_FUNCTIONS2.has(name254) || ENGINE_GUARD.blocked.has(name254))) {
     throw new ValidationError(`Function '${name254}' is not allowed`);
   }
   childNodes(n).forEach(validateNode);
+  if (n.type === "AccessorNode" && n.index?.dotNotation) {
+    const prop = n.index.dimensions?.[0]?.value;
+    throw new ValidationError(`Property access '.${String(prop)}' is not allowed`);
+  }
 }
 function safeEvaluate(expression, scope) {
   const compiled = getCachedExpression(
@@ -125588,13 +125631,8 @@ function safeEvaluate(expression, scope) {
     },
     scope
   );
-  const result = compiled.evaluate({ ...scope, ...getAsyncBoundNames().rebind });
-  if (result && typeof result.then === "function") {
-    result.catch(() => void 0);
-    throw new ValidationError(
-      "The expression returned a Promise; asynchronous functions are not allowed"
-    );
-  }
+  const result = compiled.evaluate({ ...ENGINE_GUARD.scope, ...scope });
+  if (containsPromise(result, 0)) throw new ValidationError(PROMISE_MESSAGE);
   return result;
 }
 async function handleEvaluate(args) {
@@ -125906,7 +125944,7 @@ function registerMathTools(server) {
   server.registerTool(
     "evaluate",
     {
-      description: "Evaluate a mathematical expression. Supports arithmetic, algebra, calculus, matrices, and more. Example: '2 + 2', 'sqrt(16)', 'derivative(x^2, x)', 'det([[1,2],[3,4]])'",
+      description: "Evaluate a mathematical expression. Supports arithmetic, algebra, calculus, matrices, and more. Example: '2 + 2', 'sqrt(16)', 'sin(pi/2)', 'det([[1,2],[3,4]])'. Use the derivative and simplify tools for symbolic results",
       inputSchema: object({
         expression: string2().describe("Mathematical expression to evaluate"),
         scope: record(string2(), number2()).optional().describe("Optional variables to use in the expression (e.g., {x: 5, y: 10})")
@@ -126019,6 +126057,12 @@ function logPerformanceStats() {
     }))
   });
 }
+process.on("unhandledRejection", (reason) => {
+  logger.error("Unhandled promise rejection", {
+    error: reason instanceof Error ? reason.message : String(reason),
+    stack: reason instanceof Error ? reason.stack : void 0
+  });
+});
 async function main() {
   try {
     const version2 = await getPackageVersion();

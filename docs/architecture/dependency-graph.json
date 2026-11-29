@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/math-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 47,
+    "totalFiles": 48,
     "totalModules": 3,
     "totalExports": 92
   },
@@ -767,6 +767,25 @@
         ],
         "exports": []
       },
+      "test/unit/evaluate-doc-examples.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/tool-handlers.ts",
+            "imports": [
+              "handleEvaluate"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/unit/evaluate-matrix.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -1165,10 +1184,10 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 47,
-    "totalSourceFiles": 47,
+    "totalTypeScriptFiles": 48,
+    "totalSourceFiles": 48,
     "totalModules": 3,
-    "totalLinesOfCode": 11830,
+    "totalLinesOfCode": 12141,
     "totalExports": 92,
     "entryRoots": 1,
     "reachableFiles": 15,

@@ -121,7 +121,7 @@ Evaluate a mathematical expression, optionally with variables.
 evaluate("2 + 2")                // 4
 evaluate("sqrt(16)")             // 4
 evaluate("x^2 + 2*x", {x: 5})    // 35
-evaluate("derivative(x^2, x)")   // "2 * x"
+evaluate("det([[1,2],[3,4]])")   // -2
 ```
 
 ### 2. simplify
