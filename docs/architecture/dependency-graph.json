@@ -627,6 +627,7 @@
             "file": "src/rate-limiter.ts",
             "imports": [
               "globalRateLimiter",
+              "RateLimiter",
               "withRateLimit"
             ],
             "typeOnly": false
@@ -738,6 +739,13 @@
         "internalDependencies": [
           {
             "file": "src/tool-handlers.ts",
+            "imports": [
+              "*"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/math-engine.ts",
             "imports": [
               "*"
             ],
@@ -1211,7 +1219,7 @@
     "totalTypeScriptFiles": 49,
     "totalSourceFiles": 49,
     "totalModules": 3,
-    "totalLinesOfCode": 12221,
+    "totalLinesOfCode": 12246,
     "totalExports": 92,
     "entryRoots": 1,
     "reachableFiles": 15,

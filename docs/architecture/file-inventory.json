@@ -229,7 +229,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 106
+      "loc": 123
     },
     {
       "file": "test/unit/errors.test.ts",
@@ -313,7 +313,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 48
+      "loc": 56
     },
     {
       "file": "test/unit/solver.test.ts",

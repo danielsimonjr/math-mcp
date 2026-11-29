@@ -74,6 +74,7 @@
     ],
     "src/index.ts": [],
     "src/math-engine.ts": [
+      "test/unit/engine-timeout.test.ts",
       "test/unit/evaluate-scan.test.ts"
     ],
     "src/rate-limiter.ts": [
@@ -154,7 +155,8 @@
     ],
     "test/unit/engine-timeout.test.ts": [
       "src/tool-handlers.ts",
-      "src/handler-utils.ts"
+      "src/handler-utils.ts",
+      "src/math-engine.ts"
     ],
     "test/unit/errors.test.ts": [
       "src/errors.ts"

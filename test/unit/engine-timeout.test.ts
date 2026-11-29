@@ -5,10 +5,17 @@
  * MathTS engine synchronously. A timer cannot fire while a synchronous call runs,
  * so the timeout must interrupt the call. Each case makes the engine call slow
  * and expects a TimeoutError response well before the call could finish.
+ *
+ * The bound is wall-clock time, so the fast calls of the control case must fit
+ * inside it under full-suite CPU load. The first engine call of each kind is
+ * cold (measured idle: simplify 21-31 ms, derivative 12-22 ms). A hot call takes
+ * 3-8 ms. Under CPU load, one cold call took 654 ms. So beforeAll warms each
+ * engine path once with no bound, and the bound is 250 ms: about 30 times a hot
+ * call, and far below the 3000 ms spin.
  */
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 
-const TIMEOUT_MS = 50;
+const TIMEOUT_MS = 250;
 /** A spin far longer than the timeout. Only an interrupt can end it early. */
 const SPIN_MS = 3000;
 
@@ -50,16 +57,26 @@ beforeAll(async () => {
   vi.stubEnv('OPERATION_TIMEOUT', String(TIMEOUT_MS));
   vi.resetModules();
   h = await import('../../src/tool-handlers.js');
+  // Warm each engine path with no bound, so that the control case measures a hot call.
+  const math = (await import('../../src/math-engine.js')).default as any;
+  math.format(math.evaluate('sqrt(16) + 2^3'));
+  math.simplify('x + x').toString();
+  math.derivative('x^2', 'x').toString();
+  math.unit('5 km').to('m').toString();
 });
 
 afterAll(() => {
   vi.unstubAllEnvs();
 });
 
-async function timed(p: Promise<any>): Promise<{ ms: number; text: string; isError: boolean; error?: unknown }> {
+/**
+ * Times one handler call. A handler runs its synchronous engine call before it
+ * returns its Promise, so the clock must start before the call.
+ */
+async function timed(call: () => Promise<any>): Promise<{ ms: number; text: string; isError: boolean; error?: unknown }> {
   const t = performance.now();
   try {
-    const r = await p;
+    const r = await call();
     return { ms: performance.now() - t, text: r.content[0].text, isError: !!r.isError };
   } catch (error) {
     // executeHandler rethrows; withErrorHandling in register-tools.ts turns the error into a response.
@@ -75,31 +92,31 @@ function expectTimeout(r: { ms: number; isError: boolean; error?: unknown }): vo
 
 describe('the operation timeout interrupts the engine call', () => {
   it('evaluate: a large matrix product', async () => {
-    expectTimeout(await timed(h.handleEvaluate({ expression: 'ones(600,600) * ones(600,600)' })));
+    expectTimeout(await timed(() => h.handleEvaluate({ expression: 'ones(600,600) * ones(600,600)' })));
   });
 
   it('simplify', async () => {
-    expectTimeout(await timed(h.handleSimplify({ expression: 'SLOW + x + x' })));
+    expectTimeout(await timed(() => h.handleSimplify({ expression: 'SLOW + x + x' })));
   });
 
   it('derivative', async () => {
-    expectTimeout(await timed(h.handleDerivative({ expression: 'SLOW * x^2', variable: 'x' })));
+    expectTimeout(await timed(() => h.handleDerivative({ expression: 'SLOW * x^2', variable: 'x' })));
   });
 
   it('unit_conversion', async () => {
-    expectTimeout(await timed(h.handleUnitConversion({ value: '5 m', target_unit: 'cm' })));
+    expectTimeout(await timed(() => h.handleUnitConversion({ value: '5 m', target_unit: 'cm' })));
   });
 
   it('a fast call after a timeout returns the right result (control)', async () => {
-    const e = await timed(h.handleEvaluate({ expression: 'sqrt(16) + 2^3' }));
+    const e = await timed(() => h.handleEvaluate({ expression: 'sqrt(16) + 2^3' }));
     expect(e.isError).toBe(false);
     expect(e.text).toContain('12');
-    const s = await timed(h.handleSimplify({ expression: 'x + x' }));
+    const s = await timed(() => h.handleSimplify({ expression: 'x + x' }));
     expect(s.isError).toBe(false);
     expect(s.text).toContain('2 * x');
-    const d = await timed(h.handleDerivative({ expression: 'x^2', variable: 'x' }));
+    const d = await timed(() => h.handleDerivative({ expression: 'x^2', variable: 'x' }));
     expect(d.text).toContain('2 * x');
-    const u = await timed(h.handleUnitConversion({ value: '5 km', target_unit: 'm' }));
+    const u = await timed(() => h.handleUnitConversion({ value: '5 km', target_unit: 'm' }));
     expect(u.isError).toBe(false);
     expect(u.text).toContain('5000');
   });
