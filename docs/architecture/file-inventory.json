@@ -1,11 +1,11 @@
 {
-  "totalFiles": 42,
+  "totalFiles": 43,
   "byDisposition": {
     "reachable": 14,
     "build-entry": 1,
     "test-only": 0,
     "orphan": 0,
-    "test": 21,
+    "test": 22,
     "tool": 6,
     "config": 0,
     "bench": 0,
@@ -14,10 +14,10 @@
   "byArea": {
     "tools": 6,
     "src": 15,
-    "tests": 21
+    "tests": 22
   },
   "byPackage": {
-    "(root)": 27,
+    "(root)": 28,
     "@danielsimonjr/math-mcp": 15
   },
   "files": [
@@ -145,7 +145,7 @@
       "package": "@danielsimonjr/math-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 510
+      "loc": 511
     },
     {
       "file": "src/utils.ts",
@@ -230,6 +230,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 329
+    },
+    {
+      "file": "test/unit/evaluate-matrix.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 46
     },
     {
       "file": "test/unit/expression-cache.test.ts",

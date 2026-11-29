@@ -125481,9 +125481,8 @@ function safeEvaluate(expression, scope) {
   const compiled = getCachedExpression(
     expression,
     () => {
-      const node2 = math_engine_default.parse(expression);
-      validateNode(node2);
-      return node2.compile();
+      validateNode(math_engine_default.parse(expression));
+      return math_engine_default.compileExpr(expression);
     },
     scope
   );

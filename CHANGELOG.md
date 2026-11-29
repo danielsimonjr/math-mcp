@@ -7,6 +7,17 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The evaluate tool computes matrix literals (#126).** `safeEvaluate` compiled the expression with
+  `node.compile()`. In `@danielsimonjr/mathts-functions` 0.64.0 that compiler builds a wrong matrix
+  from an `ArrayNode`: `[[1,2],[3,4]]*[[5,6],[7,8]]` failed with "Data length 2 does not match
+  dimensions 2x0", `det([[1,2],[3,4]])` failed with "Matrix must be square", and `[1,2,3]+[4,5,6]`
+  returned a raw `{_data,_size}` object. `math.evaluate` uses a different compiler
+  (`compileExpr`), which is correct. `safeEvaluate` still validates the parsed tree, and now
+  compiles with `math.compileExpr`. New tests in `test/unit/evaluate-matrix.test.ts`. The plugin
+  bundle is rebuilt.
+
 ### Removed
 
 - **`src/types.ts`.** The module was empty (`export {};`) and no file imported it. The plugin bundle does not change. The architecture reports are regenerated: 42 files, no orphan. The README tree, `CLAUDE.md` and the `OVERVIEW.md` size table no longer name the file; the area table now matches `file-inventory.json` (src 15, tests 21, tools 6).

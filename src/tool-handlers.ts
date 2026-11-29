@@ -83,9 +83,10 @@ function safeEvaluate(expression: string, scope: Record<string, number>): any {
   const compiled = getCachedExpression(
     expression,
     () => {
-      const node = math.parse(expression);
-      validateNode(node);
-      return node.compile();
+      validateNode(math.parse(expression));
+      // `compileExpr` is the compiler of `math.evaluate`. `node.compile()`
+      // builds a wrong matrix from an ArrayNode (#126), so do not use it here.
+      return math.compileExpr(expression);
     },
     scope
   );

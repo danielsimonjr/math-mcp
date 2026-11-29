@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "name": "math-mcp",
+    "name": "@danielsimonjr/math-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 42,
+    "totalFiles": 43,
     "totalModules": 3,
     "totalExports": 91
   },
@@ -708,6 +708,22 @@
         ],
         "exports": []
       },
+      "test/unit/evaluate-matrix.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/tool-handlers.ts",
+            "imports": [
+              "handleEvaluate"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/unit/expression-cache.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -962,10 +978,10 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 42,
-    "totalSourceFiles": 42,
+    "totalTypeScriptFiles": 43,
+    "totalSourceFiles": 43,
     "totalModules": 3,
-    "totalLinesOfCode": 11202,
+    "totalLinesOfCode": 11249,
     "totalExports": 91,
     "entryRoots": 1,
     "reachableFiles": 15,
