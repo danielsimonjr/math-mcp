@@ -51,6 +51,13 @@ vi.mock('../../src/math-engine.js', async (importOriginal) => {
   return { default: real };
 });
 
+/**
+ * A fresh import loads the MathTS engine cold: 4.7 to 8.1 s measured on a
+ * 12-core machine at 62 % CPU from other work, close to the 10 s default hook
+ * timeout. One full run failed with "Hook timed out in 10000ms" here.
+ */
+const ENGINE_IMPORT_TIMEOUT_MS = 60_000;
+
 let h: typeof import('../../src/tool-handlers.js');
 
 beforeAll(async () => {
@@ -63,7 +70,7 @@ beforeAll(async () => {
   math.simplify('x + x').toString();
   math.derivative('x^2', 'x').toString();
   math.unit('5 km').to('m').toString();
-});
+}, ENGINE_IMPORT_TIMEOUT_MS);
 
 afterAll(() => {
   vi.unstubAllEnvs();

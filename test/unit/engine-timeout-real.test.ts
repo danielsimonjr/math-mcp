@@ -8,13 +8,20 @@
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 
 const TIMEOUT_MS = 200;
+/**
+ * A fresh import loads the MathTS engine cold: 4.7 to 8.1 s measured on a
+ * 12-core machine at 62 % CPU from other work, close to the 10 s default hook
+ * timeout. One full run failed with "Hook timed out in 10000ms" here.
+ */
+const ENGINE_IMPORT_TIMEOUT_MS = 60_000;
+
 let h: typeof import('../../src/tool-handlers.js');
 
 beforeAll(async () => {
   vi.stubEnv('OPERATION_TIMEOUT', String(TIMEOUT_MS));
   vi.resetModules();
   h = await import('../../src/tool-handlers.js');
-});
+}, ENGINE_IMPORT_TIMEOUT_MS);
 
 afterAll(() => {
   vi.unstubAllEnvs();

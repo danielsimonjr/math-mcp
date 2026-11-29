@@ -9,6 +9,8 @@ Documentation in reverse chronological order (latest first).
 
 ### Tests
 
+- **The two hooks that import the engine cold have a 60 s timeout.** `engine-timeout.test.ts` and `engine-timeout-real.test.ts` reset the module registry and import the MathTS engine again. The import takes 4.7 to 8.1 s under load (measured), close to the 10 s default, and one full run failed with "Hook timed out in 10000ms".
+
 - **Three load-sensitive tests are stable.** The control case of `engine-timeout.test.ts` ran the first (cold) engine call of each kind under a 50 ms wall-clock bound. A cold call takes 12-31 ms idle and took 654 ms under CPU load. The suite now warms each engine path with no bound and uses 250 ms. Its `timed()` helper also started the clock after the handler had run its synchronous engine call, so every measured time was near 0 ms; it now takes a thunk. The `operation-timeout` control accepts a timeout as proof that vm accepted the bound. The DoS "recover after rate limit window" case drives the limiter with a 200 ms window; it no longer runs 100 engine calls and a 1500 ms sleep against a 5000 ms test timeout. Full suite: 611 of 611, three runs.
 
 - **CI runs every test suite.** The `test` job now runs `vitest run` (test/unit and test/security), `test:correctness` and `test:mcp` on each OS and Node version of the matrix. Before, it ran only the integration test, so the vitest suites did not gate a merge.
