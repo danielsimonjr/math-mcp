@@ -1,11 +1,11 @@
 {
-  "totalFiles": 48,
+  "totalFiles": 49,
   "byDisposition": {
     "reachable": 14,
     "build-entry": 1,
     "test-only": 0,
     "orphan": 0,
-    "test": 27,
+    "test": 28,
     "tool": 6,
     "config": 0,
     "bench": 0,
@@ -14,10 +14,10 @@
   "byArea": {
     "tools": 6,
     "src": 15,
-    "tests": 27
+    "tests": 28
   },
   "byPackage": {
-    "(root)": 33,
+    "(root)": 34,
     "@danielsimonjr/math-mcp": 15
   },
   "files": [
@@ -145,7 +145,7 @@
       "package": "@danielsimonjr/math-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 657
+      "loc": 661
     },
     {
       "file": "src/utils.ts",
@@ -201,7 +201,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 179
+      "loc": 184
     },
     {
       "file": "test/security/fuzzing.test.ts",
@@ -253,11 +253,18 @@
       "loc": 46
     },
     {
+      "file": "test/unit/evaluate-scan.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 26
+    },
+    {
       "file": "test/unit/evaluate-server.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 172
+      "loc": 217
     },
     {
       "file": "test/unit/expression-cache.test.ts",

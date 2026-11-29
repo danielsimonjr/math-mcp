@@ -1,25 +1,24 @@
 {
   "metadata": {
     "totalSourceFiles": 15,
-    "totalTestFiles": 24,
-    "testedCount": 11,
-    "untestedCount": 4,
-    "coveragePercent": "73.3",
+    "totalTestFiles": 25,
+    "testedCount": 12,
+    "untestedCount": 3,
+    "coveragePercent": "80.0",
     "effectiveCoverage": {
       "policyLoaded": false,
       "activeFiles": 15,
-      "testedActive": 11,
-      "activeUntested": 4,
+      "testedActive": 12,
+      "activeUntested": 3,
       "excludedTotal": 0,
-      "percent": "73.3",
+      "percent": "80.0",
       "breakdown": {
-        "active_untested": 4
+        "active_untested": 3
       }
     }
   },
   "untestedFiles": [
     "src/index.ts",
-    "src/math-engine.ts",
     "src/register-tools.ts",
     "src/telemetry/server.ts"
   ],
@@ -28,6 +27,7 @@
     "src/expression-cache.ts",
     "src/handler-utils.ts",
     "src/health.ts",
+    "src/math-engine.ts",
     "src/rate-limiter.ts",
     "src/shared/constants.ts",
     "src/shared/logger.ts",
@@ -63,6 +63,7 @@
       "test/unit/engine-timeout.test.ts",
       "test/unit/evaluate-doc-examples.test.ts",
       "test/unit/evaluate-matrix.test.ts",
+      "test/unit/evaluate-scan.test.ts",
       "test/unit/handler-utils.test.ts",
       "test/unit/solver.test.ts",
       "test/unit/telemetry/metrics-guard.test.ts",
@@ -72,7 +73,9 @@
       "test/unit/health.test.ts"
     ],
     "src/index.ts": [],
-    "src/math-engine.ts": [],
+    "src/math-engine.ts": [
+      "test/unit/evaluate-scan.test.ts"
+    ],
     "src/rate-limiter.ts": [
       "test/security/dos.test.ts",
       "test/unit/rate-limiter.test.ts",
@@ -105,6 +108,7 @@
       "test/unit/engine-timeout.test.ts",
       "test/unit/evaluate-doc-examples.test.ts",
       "test/unit/evaluate-matrix.test.ts",
+      "test/unit/evaluate-scan.test.ts",
       "test/unit/solver.test.ts",
       "test/unit/telemetry/metrics-guard.test.ts",
       "test/unit/telemetry/metrics-wiring.test.ts"
@@ -160,6 +164,11 @@
       "src/handler-utils.ts"
     ],
     "test/unit/evaluate-matrix.test.ts": [
+      "src/tool-handlers.ts",
+      "src/handler-utils.ts"
+    ],
+    "test/unit/evaluate-scan.test.ts": [
+      "src/math-engine.ts",
       "src/tool-handlers.ts",
       "src/handler-utils.ts"
     ],
@@ -224,10 +233,6 @@
   "classifiedUntested": [
     {
       "file": "src/index.ts",
-      "category": null
-    },
-    {
-      "file": "src/math-engine.ts",
       "category": null
     },
     {

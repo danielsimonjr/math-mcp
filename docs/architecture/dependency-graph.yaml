@@ -2,7 +2,7 @@ metadata:
   name: '@danielsimonjr/math-mcp'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 48
+  totalFiles: 49
   totalModules: 3
   totalExports: 92
 modules:
@@ -560,6 +560,20 @@ modules:
             - handleEvaluate
           typeOnly: false
       exports: []
+    test/unit/evaluate-scan.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/math-engine.ts
+          imports:
+            - default
+          typeOnly: false
+        - file: src/tool-handlers.ts
+          imports:
+            - handleEvaluate
+          typeOnly: false
+      exports: []
     test/unit/evaluate-server.test.ts:
       externalDependencies:
         - vitest
@@ -567,6 +581,7 @@ modules:
         - node:child_process
         - node:fs
         - node:path
+        - node:url
       internalDependencies: []
       exports: []
     test/unit/expression-cache.test.ts:
@@ -816,10 +831,10 @@ modules:
           typeOnly: false
       exports: []
 statistics:
-  totalTypeScriptFiles: 48
-  totalSourceFiles: 48
+  totalTypeScriptFiles: 49
+  totalSourceFiles: 49
   totalModules: 3
-  totalLinesOfCode: 12141
+  totalLinesOfCode: 12221
   totalExports: 92
   entryRoots: 1
   reachableFiles: 15

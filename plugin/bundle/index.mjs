@@ -125617,9 +125617,11 @@ function validateNode(n) {
     throw new ValidationError(`Function '${name254}' is not allowed`);
   }
   childNodes(n).forEach(validateNode);
-  if (n.type === "AccessorNode" && n.index?.dotNotation) {
-    const prop = n.index.dimensions?.[0]?.value;
-    throw new ValidationError(`Property access '.${String(prop)}' is not allowed`);
+  if (n.type === "AccessorNode") {
+    const prop = (n.index?.dimensions ?? []).find(
+      (d) => d?.type === "ConstantNode" && typeof d.value === "string"
+    );
+    if (prop) throw new ValidationError(`Property access '.${prop.value}' is not allowed`);
   }
 }
 function safeEvaluate(expression, scope) {

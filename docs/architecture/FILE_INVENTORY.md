@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 48
+**Total files**: 49
 
 ## Disposition counts
 
@@ -18,26 +18,26 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 1 | A `src`-area file that is an entry root. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 27 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 28 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 6 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 0 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **48** | |
+| **Total** | **49** | |
 
 ## Per-area counts
 
 | Area | Files |
 | --- | --: |
 | `src` | 15 |
-| `tests` | 27 |
+| `tests` | 28 |
 | `tools` | 6 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 33 |
+| `(root)` | 34 |
 | `@danielsimonjr/math-mcp` | 15 |
 
 ## All files
@@ -61,7 +61,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/shared/logger.ts` | @danielsimonjr/math-mcp | src | reachable | 128 |
 | `src/telemetry/metrics.ts` | @danielsimonjr/math-mcp | src | reachable | 352 |
 | `src/telemetry/server.ts` | @danielsimonjr/math-mcp | src | reachable | 315 |
-| `src/tool-handlers.ts` | @danielsimonjr/math-mcp | src | reachable | 657 |
+| `src/tool-handlers.ts` | @danielsimonjr/math-mcp | src | reachable | 661 |
 | `src/utils.ts` | @danielsimonjr/math-mcp | src | reachable | 329 |
 | `src/validation.ts` | @danielsimonjr/math-mcp | src | reachable | 586 |
 | `test/correctness-tests.js` | (root) | tests | test | 635 |
@@ -69,7 +69,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/mcp-protocol-test.js` | (root) | tests | test | 115 |
 | `test/security/bounds.test.ts` | (root) | tests | test | 580 |
 | `test/security/dos.test.ts` | (root) | tests | test | 490 |
-| `test/security/evaluate-sandbox.test.ts` | (root) | tests | test | 179 |
+| `test/security/evaluate-sandbox.test.ts` | (root) | tests | test | 184 |
 | `test/security/fuzzing.test.ts` | (root) | tests | test | 442 |
 | `test/security/injection.test.ts` | (root) | tests | test | 472 |
 | `test/unit/engine-timeout-real.test.ts` | (root) | tests | test | 51 |
@@ -77,7 +77,8 @@ This report lists each source file that the map census finds, with a disposition
 | `test/unit/errors.test.ts` | (root) | tests | test | 329 |
 | `test/unit/evaluate-doc-examples.test.ts` | (root) | tests | test | 120 |
 | `test/unit/evaluate-matrix.test.ts` | (root) | tests | test | 46 |
-| `test/unit/evaluate-server.test.ts` | (root) | tests | test | 172 |
+| `test/unit/evaluate-scan.test.ts` | (root) | tests | test | 26 |
+| `test/unit/evaluate-server.test.ts` | (root) | tests | test | 217 |
 | `test/unit/expression-cache.test.ts` | (root) | tests | test | 630 |
 | `test/unit/handler-utils.test.ts` | (root) | tests | test | 138 |
 | `test/unit/health.test.ts` | (root) | tests | test | 289 |

@@ -19,6 +19,7 @@ import { describe, it, expect } from 'vitest';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = resolve(__dirname, '../..');
 const ENTRIES = ['dist/index.js', 'plugin/bundle/index.mjs'];
@@ -133,40 +134,84 @@ async function startServer(entry: string, env: Record<string, string> = {}): Pro
 }
 
 describe.each(ENTRIES)('server process %s: evaluate of async engine code', (entry) => {
-  it('answers every call and does not exit', async () => {
-    const { proc, state, byId, call } = await startServer(entry);
-    try {
-      CASES.forEach((c, i) => call(10 + i, c.expression));
-      await until(() => CASES.every((_, i) => byId.has(10 + i)), STEP_MS, 'tool responses');
+  it(
+    'answers every call and does not exit',
+    async () => {
+      const { proc, state, byId, call } = await startServer(entry);
+      try {
+        CASES.forEach((c, i) => call(10 + i, c.expression));
+        await until(() => CASES.every((_, i) => byId.has(10 + i)), STEP_MS, 'tool responses');
 
-      // A rejected Promise ends the process on the next ticks. Give it time.
-      await new Promise((r) => setTimeout(r, 1_000));
-      expect(state.exitCode, 'the server process exited').toBeNull();
+        // A rejected Promise ends the process on the next ticks. Give it time.
+        await new Promise((r) => setTimeout(r, 1_000));
+        expect(state.exitCode, 'the server process exited').toBeNull();
 
-      CASES.forEach((c, i) => {
-        const msg = byId.get(10 + i);
-        const text: string = msg.result?.content?.[0]?.text ?? '';
-        expect(msg.result?.isError ?? false, c.expression).toBe(c.isError);
-        expect(text, c.expression).toMatch(c.text);
-      });
-    } finally {
-      proc.kill();
-    }
-  }, 4 * STEP_MS);
-
-  it('answers two 2+2 calls in sequence at OPERATION_TIMEOUT=200', async () => {
-    const { proc, state, byId, call } = await startServer(entry, { OPERATION_TIMEOUT: '200' });
-    try {
-      for (const id of [20, 21]) {
-        call(id, '2 + 2');
-        await until(() => byId.has(id), STEP_MS, `response ${id}`);
-        const msg = byId.get(id);
-        expect(msg.result?.isError ?? false, msg.result?.content?.[0]?.text).toBe(false);
-        expect(msg.result.content[0].text).toMatch(/4/);
+        CASES.forEach((c, i) => {
+          const msg = byId.get(10 + i);
+          const text: string = msg.result?.content?.[0]?.text ?? '';
+          expect(msg.result?.isError ?? false, c.expression).toBe(c.isError);
+          expect(text, c.expression).toMatch(c.text);
+        });
+      } finally {
+        proc.kill();
       }
-      expect(state.exitCode).toBeNull();
-    } finally {
-      proc.kill();
-    }
-  }, 4 * STEP_MS);
+    },
+    4 * STEP_MS
+  );
+
+  it(
+    'logs an unhandled rejection and keeps running',
+    async () => {
+      const url = pathToFileURL(resolve(ROOT, entry)).href;
+      const script =
+        `await import(${JSON.stringify(url)});` +
+        `setTimeout(() => { Promise.reject(new Error('probe-rejection')); }, 200);`;
+      const proc = spawn(process.execPath, ['--input-type=module', '-e', script], {
+        cwd: ROOT,
+        env: { ...process.env, LOG_LEVEL: 'info' },
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+      let exitCode: number | null = null;
+      let stderr = '';
+      proc.on('exit', (code) => {
+        exitCode = code ?? -1;
+      });
+      proc.stderr.on('data', (chunk: Buffer) => {
+        stderr += chunk.toString();
+      });
+      try {
+        await until(
+          () => /Unhandled promise rejection.*probe-rejection/.test(stderr) || exitCode !== null,
+          STEP_MS,
+          'the rejection log line'
+        );
+        await new Promise((r) => setTimeout(r, 500));
+        expect(exitCode, stderr).toBeNull();
+        expect(stderr).toMatch(/Unhandled promise rejection.*probe-rejection/);
+      } finally {
+        proc.kill();
+      }
+    },
+    4 * STEP_MS
+  );
+
+  it(
+    'answers two 2+2 calls in sequence at OPERATION_TIMEOUT=200',
+    async () => {
+      const { proc, state, byId, call } = await startServer(entry, { OPERATION_TIMEOUT: '200' });
+      try {
+        for (const id of [20, 21]) {
+          call(id, '2 + 2');
+          await until(() => byId.has(id), STEP_MS, `response ${id}`);
+          const msg = byId.get(id);
+          expect(msg.result?.isError ?? false, msg.result?.content?.[0]?.text).toBe(false);
+          expect(msg.result.content[0].text).toMatch(/4/);
+        }
+        expect(state.exitCode).toBeNull();
+      } finally {
+        proc.kill();
+      }
+    },
+    4 * STEP_MS
+  );
 });

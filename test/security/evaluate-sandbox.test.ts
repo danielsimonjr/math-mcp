@@ -125,6 +125,11 @@ describe('evaluate: property reads and method calls on values', () => {
     '[1,2].fill(0)',
     '[1,2].reverse()',
     'x.length',
+    '[1,2]["length"]',
+    '[1,2]["push"](3)',
+    '[3,1]["sort"]()',
+    'x["length"]',
+    '[[1,2]][1]["length"]',
   ])('rejects %s with a ValidationError', async (expression) => {
     const p = handleEvaluate({ expression, scope: { x: 1 } });
     await expect(p).rejects.toThrow(ValidationError);

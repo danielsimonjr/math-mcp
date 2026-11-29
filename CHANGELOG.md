@@ -48,7 +48,8 @@ Documentation in reverse chronological order (latest first).
   - When the module loads, `tool-handlers.ts` reads the function of each name in the
     `compileExpr` scope once. The scan is outside the timeout of a request. Before, the scan ran
     inside the timeout of the first call and was kept only when it ended, so at
-    `OPERATION_TIMEOUT=200` two `2+2` calls timed out.
+    `OPERATION_TIMEOUT=200` two `2+2` calls timed out. `test/unit/evaluate-scan.test.ts` counts
+    the `compileExpr` calls of the first request: 1089 before, 1 now.
   - Each function is wrapped. A call that returns a Promise attaches a `.catch` to it and throws
     a `ValidationError` ("asynchronous functions are not allowed"). The check is on each call, so
     it finds a Promise inside an array or as an argument. A Promise in the result is also
@@ -58,7 +59,8 @@ Documentation in reverse chronological order (latest first).
   - `transpose` uses the synchronous instance function. `transpose([1,2,3])` returns the vector,
     as before #126.
   - A numeric `scope` value with the name of a function (for example `gamma`) is that value.
-  - The server logs an unhandled rejection and keeps running (`src/index.ts`).
+  - The server logs an unhandled rejection and keeps running (`src/index.ts`). Before, a
+    rejection that no code handled ended the process with exit code 1.
 
   New tests: `test/security/evaluate-sandbox.test.ts` and `test/unit/evaluate-server.test.ts`,
   which runs `dist/index.js` and the plugin bundle as processes. The server test waits for the
@@ -70,8 +72,9 @@ Documentation in reverse chronological order (latest first).
 - **Property reads and method calls on values stay rejected.** Before #126 the compiler rejected
   `[1,2].length` and `[1,2].push(3)` ("No access to property"). `compileExpr` allows them, so the
   first version of this fix accepted `push`, `sort`, `join`, `flat`, `concat`, `fill`, `reverse`
-  and `.length`. `validateNode` now rejects each dot property: "Property access '.push' is not
-  allowed". `constructor`, `__proto__` and `name` stay blocked. A test covers each name.
+  and `.length`, also in the bracket form `[1,2]["push"](3)`. `validateNode` now rejects an
+  accessor with a string-constant index, in dot or bracket form: "Property access '.push' is not
+  allowed". `constructor`, `__proto__` and `name` stay blocked. A test covers each name and form.
 - **Behavior change: `simplify`, `derivative` and `chain` are rejected inside `evaluate`.** Before
   #126, `evaluate` computed `simplify("x+x")` and `derivative("x^2","x")`. The validator of
   `compileExpr` forbids these calls and has no opt-out. Decision: keep the rejection, and report

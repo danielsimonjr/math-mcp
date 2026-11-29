@@ -208,12 +208,16 @@ function validateNode(n: any): void {
 
   childNodes(n).forEach(validateNode);
 
-  // `[1,2].push(3)` and `[1,2].length` read a JavaScript property of a value.
-  // The tool evaluates mathematics only, so a dot property is rejected. The
-  // check comes after the children, so an unsafe child gives its own message.
-  if (n.type === 'AccessorNode' && n.index?.dotNotation) {
-    const prop = n.index.dimensions?.[0]?.value;
-    throw new ValidationError(`Property access '.${String(prop)}' is not allowed`);
+  // `[1,2].push(3)`, `[1,2].length` and `[1,2]["push"](3)` read a JavaScript
+  // property of a value: the compiler reads a string-constant index as a
+  // property name. The tool evaluates mathematics only, so the property is
+  // rejected. The check comes after the children, so an unsafe child gives
+  // its own message.
+  if (n.type === 'AccessorNode') {
+    const prop = (n.index?.dimensions ?? []).find(
+      (d: any) => d?.type === 'ConstantNode' && typeof d.value === 'string'
+    );
+    if (prop) throw new ValidationError(`Property access '.${prop.value}' is not allowed`);
   }
 }
 
