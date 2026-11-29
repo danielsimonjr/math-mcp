@@ -7,6 +7,15 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Added
+
+- **CI runs the code-docs gate, and both doc gates read one repo-tools pin.** The
+  `architecture-docs claims` job pinned `repo-tools` to `2.3.0` in its own `env:` and ran only the
+  architecture check. `@danielsimonjr/repo-tools` is now an exact devDependency (`2.8.0`). The job
+  reads that pin from `package.json`, fails when the pin is not an exact version, and also runs
+  `repo-tools docs check src`. `bun run docs:deps` regenerates the reports with the same version.
+  The generated reports are regenerated with `2.8.0`.
+
 ### Fixed
 
 - **Docs no longer name the deleted `src/types.ts`.** `docs/STYLE_GUIDE.md` (layout tree and review
