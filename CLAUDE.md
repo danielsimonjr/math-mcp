@@ -108,6 +108,11 @@ bun run lint:fix
 # Formatting
 bun run format
 bun run format:check
+
+# sbom.json must name the version in package.json (CI checks this).
+# After a version bump, run `bun install --frozen-lockfile` and `bun run sbom`.
+bun run check:sbom
+bun run sbom
 ```
 
 ## Running the Server

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 15,
-    "totalTestFiles": 25,
+    "totalTestFiles": 27,
     "testedCount": 12,
     "untestedCount": 3,
     "coveragePercent": "80.0",
@@ -149,6 +149,8 @@
       "src/tool-handlers.ts",
       "src/handler-utils.ts"
     ],
+    "test/unit/check-npm-registry.test.ts": [],
+    "test/unit/check-sbom-version.test.ts": [],
     "test/unit/engine-timeout-real.test.ts": [
       "src/tool-handlers.ts",
       "src/handler-utils.ts"

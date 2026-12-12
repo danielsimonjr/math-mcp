@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 15 |
-| Total Test Files | 25 |
+| Total Test Files | 27 |
 | Source Files with Tests | 12 |
 | Source Files without Tests | 3 |
 | Coverage (raw, direct-import) | **80.0%** |
@@ -58,6 +58,8 @@ The following 3 source files are not directly imported by any test file:
 | `security/evaluate-sandbox.test.ts` | 3 files |
 | `security/fuzzing.test.ts` | 2 files |
 | `security/injection.test.ts` | 2 files |
+| `unit/check-npm-registry.test.ts` | 0 files |
+| `unit/check-sbom-version.test.ts` | 0 files |
 | `unit/engine-timeout-real.test.ts` | 2 files |
 | `unit/engine-timeout.test.ts` | 3 files |
 | `unit/errors.test.ts` | 1 files |
