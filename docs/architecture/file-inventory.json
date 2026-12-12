@@ -1,23 +1,23 @@
 {
-  "totalFiles": 49,
+  "totalFiles": 53,
   "byDisposition": {
     "reachable": 14,
     "build-entry": 1,
     "test-only": 0,
     "orphan": 0,
-    "test": 28,
-    "tool": 6,
+    "test": 30,
+    "tool": 8,
     "config": 0,
     "bench": 0,
     "example": 0
   },
   "byArea": {
-    "tools": 6,
+    "tools": 8,
     "src": 15,
-    "tests": 28
+    "tests": 30
   },
   "byPackage": {
-    "(root)": 34,
+    "(root)": 38,
     "@danielsimonjr/math-mcp": 15
   },
   "files": [
@@ -41,6 +41,20 @@
       "area": "tools",
       "disposition": "tool",
       "loc": 223
+    },
+    {
+      "file": "scripts/check-npm-registry.mjs",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 158
+    },
+    {
+      "file": "scripts/check-sbom-version.mjs",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 82
     },
     {
       "file": "scripts/publish-version-guard.mjs",
@@ -216,6 +230,20 @@
       "area": "tests",
       "disposition": "test",
       "loc": 472
+    },
+    {
+      "file": "test/unit/check-npm-registry.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 193
+    },
+    {
+      "file": "test/unit/check-sbom-version.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 92
     },
     {
       "file": "test/unit/engine-timeout-real.test.ts",

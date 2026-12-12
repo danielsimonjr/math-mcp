@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/math-mcp'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 49
+  totalFiles: 53
   totalModules: 3
-  totalExports: 92
+  totalExports: 100
 modules:
   tools:
     scripts/bundle.mjs:
@@ -33,6 +33,28 @@ modules:
         - url
       internalDependencies: []
       exports: []
+    scripts/check-npm-registry.mjs:
+      externalDependencies: []
+      nodeDependencies:
+        - node:url
+        - node:util
+      internalDependencies: []
+      exports:
+        - DEFAULT_REGISTRY
+        - DEFAULT_INTERVAL_SECONDS
+        - DEFAULT_TIMEOUT_SECONDS
+        - versionUrl
+        - lookupOnce
+        - checkRegistry
+    scripts/check-sbom-version.mjs:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+        - node:url
+      internalDependencies: []
+      exports:
+        - versionFromPurl
+        - sbomMismatches
     scripts/publish-version-guard.mjs:
       externalDependencies: []
       nodeDependencies:
@@ -504,6 +526,35 @@ modules:
             - handleSolve
           typeOnly: false
       exports: []
+    test/unit/check-npm-registry.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies:
+        - node:child_process
+        - node:http
+        - node:net
+        - node:url
+        - node:util
+      internalDependencies:
+        - file: scripts/check-npm-registry.mjs
+          imports:
+            - checkRegistry
+            - lookupOnce
+            - versionUrl
+          typeOnly: false
+      exports: []
+    test/unit/check-sbom-version.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies:
+        - node:fs
+      internalDependencies:
+        - file: scripts/check-sbom-version.mjs
+          imports:
+            - sbomMismatches
+            - versionFromPurl
+          typeOnly: false
+      exports: []
     test/unit/engine-timeout-real.test.ts:
       externalDependencies:
         - vitest
@@ -836,11 +887,11 @@ modules:
           typeOnly: false
       exports: []
 statistics:
-  totalTypeScriptFiles: 49
-  totalSourceFiles: 49
+  totalTypeScriptFiles: 53
+  totalSourceFiles: 53
   totalModules: 3
-  totalLinesOfCode: 12260
-  totalExports: 92
+  totalLinesOfCode: 12785
+  totalExports: 100
   entryRoots: 1
   reachableFiles: 15
   dormantFiles: 0
@@ -858,10 +909,10 @@ statistics:
   typeOnlyFilesInCycles: 0
   totalClasses: 9
   totalInterfaces: 5
-  totalFunctions: 50
+  totalFunctions: 55
   totalTypeGuards: 1
   totalEnums: 1
-  totalConstants: 20
+  totalConstants: 23
   totalReExports: 4
 reachability:
   roots:

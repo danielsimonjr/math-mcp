@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 49
+**Total files**: 53
 
 ## Disposition counts
 
@@ -18,26 +18,26 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 1 | A `src`-area file that is an entry root. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 28 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
-| `tool` | 6 | A file in a `tools/` or `scripts/` folder outside `src/`. |
+| `test` | 30 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `tool` | 8 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 0 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **49** | |
+| **Total** | **53** | |
 
 ## Per-area counts
 
 | Area | Files |
 | --- | --: |
 | `src` | 15 |
-| `tests` | 28 |
-| `tools` | 6 |
+| `tests` | 30 |
+| `tools` | 8 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 34 |
+| `(root)` | 38 |
 | `@danielsimonjr/math-mcp` | 15 |
 
 ## All files
@@ -47,6 +47,8 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/bundle.mjs` | (root) | tools | tool | 76 |
 | `scripts/check-bundle-content.mjs` | (root) | tools | tool | 96 |
 | `scripts/check-dependencies.js` | (root) | tools | tool | 223 |
+| `scripts/check-npm-registry.mjs` | (root) | tools | tool | 158 |
+| `scripts/check-sbom-version.mjs` | (root) | tools | tool | 82 |
 | `scripts/publish-version-guard.mjs` | (root) | tools | tool | 73 |
 | `scripts/verify-mathts-coverage.mjs` | (root) | tools | tool | 38 |
 | `src/errors.ts` | @danielsimonjr/math-mcp | src | reachable | 205 |
@@ -72,6 +74,8 @@ This report lists each source file that the map census finds, with a disposition
 | `test/security/evaluate-sandbox.test.ts` | (root) | tests | test | 184 |
 | `test/security/fuzzing.test.ts` | (root) | tests | test | 442 |
 | `test/security/injection.test.ts` | (root) | tests | test | 472 |
+| `test/unit/check-npm-registry.test.ts` | (root) | tests | test | 193 |
+| `test/unit/check-sbom-version.test.ts` | (root) | tests | test | 92 |
 | `test/unit/engine-timeout-real.test.ts` | (root) | tests | test | 58 |
 | `test/unit/engine-timeout.test.ts` | (root) | tests | test | 130 |
 | `test/unit/errors.test.ts` | (root) | tests | test | 329 |
