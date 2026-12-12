@@ -71,7 +71,7 @@ function main() {
   if (problems.length > 0) {
     console.error(`sbom.json does not describe package.json ${pkg.version}:`);
     for (const problem of problems) console.error(`  - ${problem}`);
-    console.error('Run `bun run install --frozen-lockfile` and then `bun run sbom` to write sbom.json again.');
+    console.error('Run `bun install --frozen-lockfile` and then `bun run sbom` to write sbom.json again.');
     process.exit(1);
   }
   console.log(`sbom.json describes ${pkg.name}@${pkg.version}`);

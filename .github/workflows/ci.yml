@@ -116,6 +116,11 @@ jobs:
       - name: Check the committed bundle matches a fresh build
         run: bun run check:bundle-content
 
+      # sbom.json is written by `bun run sbom`. A version bump that does not write it again leaves
+      # a bill of materials for an old release. This check reads two files and needs no build.
+      - name: Check sbom.json names the version in package.json
+        run: bun run check:sbom
+
   # Non-required on purpose. No other job reads the architecture documents, so a claim that drifts
   # from the source turns no check red. This job reads the committed documents against the committed
   # source and writes nothing. It needs no Bun and no `bun install`: the command runs on a bare

@@ -7,6 +7,10 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`sbom.json` describes the current release, and a check keeps it so.** The file named version 3.5.0 while the package is 4.3.1. Commit `1b489b9` had added it once, from `@cyclonedx/cyclonedx-npm` 4.2.1, and nothing wrote it again. `bun run sbom` now writes it with that same tool and version, from the tree that `bun install --frozen-lockfile` installs, so the 132 components are the ones in `bun.lock`. The old file listed 1526 components from an older npm tree. `bun run check:sbom` (`scripts/check-sbom-version.mjs`) fails when the `version`, `bom-ref` or `purl` of the root component differs from `package.json`. The `lint` job of CI runs it. After each version bump, run `bun install --frozen-lockfile` and `bun run sbom`, and commit `sbom.json` with the bump.
+
 ## [4.3.1] - 2026-12-12
 
 ### Tests
