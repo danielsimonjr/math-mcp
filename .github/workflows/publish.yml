@@ -3,7 +3,8 @@ name: Publish
 # Checks each release and publishes it when the repository can.
 #
 # A v* tag push starts the workflow. A manual run (workflow_dispatch) starts it too, for a tag name
-# that you enter. A manual run never publishes.
+# that you enter. It compares that name with package.json of the branch that you select. A manual run
+# never publishes.
 #
 # Without the repository secret NPM, the package is published by hand. The workflow then publishes
 # nothing and ends green with a notice. It still checks what it can:
@@ -22,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to check, for example v4.3.1. The run reads package.json of the branch or tag that you select.'
+        description: 'Release tag to check, for example v4.3.1. Select a branch in "Use workflow from" whose package.json holds that version, for example master. The run never publishes.'
         required: true
         type: string
 
