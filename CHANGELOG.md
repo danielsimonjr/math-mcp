@@ -7,6 +7,8 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+## [4.3.1] - 2026-12-12
+
 ### Tests
 
 - **The two hooks that import the engine cold have a 60 s timeout.** `engine-timeout.test.ts` and `engine-timeout-real.test.ts` reset the module registry and import the MathTS engine again. The import takes 4.7 to 8.1 s under load (measured), close to the 10 s default, and one full run failed with "Hook timed out in 10000ms".
@@ -116,6 +118,7 @@ Documentation in reverse chronological order (latest first).
 ### Documentation
 
 - **docs/COMPONENTS.md and docs/DATAFLOW.md match `src/`.** Each `function` signature in COMPONENTS.md now equals the declaration that `tsc --declaration` emits (22 of 22; before: 11 of 19). Removed claims with no code: `WasmError`, the WASM health check and the `wasm` key of `HealthResponse`. `ToolResponse` is the SDK type `CallToolResult` from `@modelcontextprotocol/server`. The `utils.ts` export list includes `isPlainObject`. The metrics table lists all ten series. Both files now state that no code in `src/` records a value into a custom Prometheus series, so each custom series stays at zero; DATAFLOW.md no longer shows a metrics flow that does not exist. Both files stay in `docs/` with a note that no doc gate reads them.
+- **README.md and docs/USER_GUIDE.md no longer say that no timeout applies.** Both said that synchronous JavaScript cannot be interrupted, so protection is by size limit and not by timeout. Since the time limit of the engine calls, `evaluate`, `simplify`, `derivative` and `unit_conversion` stop after `OPERATION_TIMEOUT` ms; the bound covers synchronous JavaScript only, and a native call inside the engine runs to its end. `README.md` ships in the npm package.
 
 ### Added
 
@@ -139,10 +142,6 @@ Documentation in reverse chronological order (latest first).
   `actions/checkout` v7.0.1, `actions/setup-node` v7.1.0 and `actions/upload-artifact` v7.0.2, each with its version
   in a comment. Every `uses:` line in `.github/workflows` now names a 40-character commit. Dependabot keeps the
   pins current.
-
-## [4.3.1] - 2026-10-24
-
-### Security
 
 - **The server bundle carries the fixed MCP server SDK and zod.** `bun audit` reported 11 advisories on this tree
   (5 high, 5 moderate, 1 low) and reports none after this change. `bun.lock` moves `@modelcontextprotocol/server`
@@ -242,13 +241,6 @@ Documentation in reverse chronological order (latest first).
   move, so neither is a regression from it.
 
 ### Notes
-
-- **`withTimeout` does not bound the engine call in four handlers.** `handleEvaluate`,
-  `handleSimplify`, `handleDerivative` and `handleUnitConversion` run the engine call first and
-  pass the finished result to `withTimeout`. The engine call is synchronous, so no timer fires
-  while the call runs. With `OPERATION_TIMEOUT=20`, a 400-by-400 matrix product through `evaluate`
-  ran 156 ms and returned the result. The size limits in `src/validation.ts` are the only guard.
-  `docs/architecture/ARCHITECTURE.md` records the behavior. A code fix is a separate change.
 
 - The `plugin/bundle/index.mjs` shipped by the `plugin/` move DOES match current `master`:
   the committed blob and a fresh rebuild are both `a9674fd2`, and two consecutive builds are

@@ -405,8 +405,10 @@ The server computes directly via the MathTS engine — there is no acceleration
 router, WASM tier, or worker pool. For most tool calls (typical expressions,
 small-to-medium matrices, everyday datasets) this is fast. Very large dense
 matrices or arrays are bounded by size limits (`MAX_MATRIX_SIZE`,
-`MAX_ARRAY_LENGTH`) rather than a timeout or fallback chain, since synchronous
-JavaScript computation can't be interrupted mid-operation.
+`MAX_ARRAY_LENGTH`), not by a fallback chain. The `evaluate`, `simplify`,
+`derivative` and `unit_conversion` engine calls also stop after
+`OPERATION_TIMEOUT` ms. That bound covers synchronous JavaScript only: a native
+call inside the engine runs to its end.
 
 ### Expression Caching
 

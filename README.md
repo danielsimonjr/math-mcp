@@ -41,7 +41,7 @@ statistics, and units. See [plugin/skills/math/SKILL.md](plugin/skills/math/SKIL
 
 ### Security
 - **Expression sandboxing:** AST validation blocks code injection, dangerous functions, and assignments (`src/validation.ts`).
-- **Input & size limits:** length, nesting-depth, matrix-dimension, and array-length caps prevent resource exhaustion. Oversized inputs are rejected up front (synchronous JS can't be interrupted, so protection is by **size limit**, not timeout).
+- **Input & size limits:** length, nesting-depth, matrix-dimension, and array-length caps prevent resource exhaustion. Oversized inputs are rejected up front. The `evaluate`, `simplify`, `derivative` and `unit_conversion` engine calls also stop after `OPERATION_TIMEOUT` ms. That bound covers synchronous JavaScript only: a native call inside the engine runs to its end.
 - **Rate limiting:** token-bucket (per-window) and concurrency limits, applied to every tool call (`src/rate-limiter.ts`, `src/register-tools.ts`). A call over the limits is rejected, not queued.
 
 ### Performance & reliability
