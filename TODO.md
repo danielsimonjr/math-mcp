@@ -24,6 +24,8 @@ with the entry.
 
 ## Open
 
+- [ ] **The `Publish` workflow fails on every version tag.** The repository has no `NPM` secret (`gh secret list` is empty) and releases are published by hand. The first step of `.github/workflows/publish.yml` exits 1 when the secret is empty, so the run for tag `v4.3.1` ended red. Make the workflow end green with a notice that says the package is published by hand. It must still check the tag against `package.json`, build and pack the package, and look up the version on npm. It must publish as before when the secret is set.
+- [ ] **`sbom.json` describes version 3.5.0; `package.json` says 4.3.1.** Commit `1b489b9` added the file once, from `@cyclonedx/cyclonedx-npm` 4.2.1. No script, workflow or document regenerates or reads it. Regenerate it with the same tool, add a `sbom` script, and add a gate (`check:sbom`) in CI and in the publish workflow that fails when the file and `package.json` name different versions.
 - [x] **Confirm the nightly `schedule` on `ci.yml` actually fires.** — **VERIFIED 2026-08-29**:
   first scheduled run fired at 07:06:45Z, conclusion `success`, event `schedule`. Closed by
   behaviour rather than by syntax. Added 2026-08-28 (`4d8f2d3`) at 07:00 UTC to cover auto-merged

@@ -23,6 +23,7 @@
     "check:bundle-content": "node scripts/check-bundle-content.mjs",
     "verify:dist": "test -d dist && test -f dist/index.js || (echo 'Error: dist/ directory missing or incomplete' && exit 1)",
     "check:deps": "node scripts/check-dependencies.js",
+    "check:sbom": "node scripts/check-sbom-version.mjs",
     "start": "node dist/index.js",
     "dev": "tsc && node dist/index.js",
     "lint": "oxlint src test",
