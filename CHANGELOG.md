@@ -7,6 +7,8 @@ Documentation in reverse chronological order (latest first).
 
 ## [Unreleased]
 
+- **repo-tools 2.15.0.** The exact devDependency moves from 2.8.0. The generated reports change in three places: the table of contents of `DEPENDENCY_GRAPH.md` loses an empty section, one row description of `FILE_INVENTORY.md` is longer, and `duplicate-symbols.json` lists `DEFAULT_OPERATION_TIMEOUT`, which `src/utils.ts` exports again on purpose. `sbom.json` has 130 components: version 2.15.0 has no `js-yaml` dependency.
+
 ### Fixed
 
 - **The `Publish` workflow ends green when the repository has no `NPM` secret.** The repository has no secret, and releases are published by hand. The first step exited 1 without the secret, so every `v*` tag turned the run red (tag `v4.3.1`). Now the job maps the secret to a true or false value, prints "set" or "unset", and never prints the secret. Without the secret it still refuses a tag that differs from `package.json`, refuses a stale `sbom.json`, installs, builds, runs the tests, and packs the package (`npm pack --dry-run`; `package.json`, `main` and `bin` must be in it). It then waits up to `REGISTRY_WAIT_MINUTES` (10) for the version on npm. It ends with the notice "Published by hand" and a step summary. A version that is still absent after the wait is a warning, not a failure. With the secret, a tag push publishes as before; a lookup error that is not a 404 still fails the run.
