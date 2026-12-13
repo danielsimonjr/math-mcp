@@ -70,7 +70,7 @@
   "devDependencies": {
     "@babel/core": "^8.0.1",
     "@babel/preset-typescript": "^8.0.1",
-    "@danielsimonjr/repo-tools": "2.8.0",
+    "@danielsimonjr/repo-tools": "2.15.0",
     "@types/node": "26.6.1",
     "@vitest/coverage-v8": "^5.0.5",
     "husky": "9.1.7",
