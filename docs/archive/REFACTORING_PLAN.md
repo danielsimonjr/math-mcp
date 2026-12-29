@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: all 7 sprints marked complete 2025-11-26; the refactored acceleration files were deleted in v4.0.0, commit 7ca99b6).
+
 # Math MCP Refactoring Plan - Context/Token Optimization & Code Quality
 
 **Version:** 3.3.0 (Planned)

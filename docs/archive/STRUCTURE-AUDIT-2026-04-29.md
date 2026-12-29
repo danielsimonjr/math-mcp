@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: its Task 21–23 recommendations shipped; the audited acceleration tree was deleted in v4.0.0, commit 7ca99b6; tools/dependency-graph.md is the live successor).
+
 # STRUCTURE-AUDIT-2026-04-29.md
 
 **Math MCP Server — Codebase Structure Audit**

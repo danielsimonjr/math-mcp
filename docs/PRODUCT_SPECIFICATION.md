@@ -4,7 +4,7 @@
 
 **Name:** math-mcp
 **Type:** Model Context Protocol (MCP) Server
-**Version:** 4.1.3
+**Version:** 4.3.1 (see `package.json`)
 **Status:** Production Ready ✅
 
 Math-MCP is a mathematical computation server that provides mathematical

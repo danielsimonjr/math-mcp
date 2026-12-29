@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: shipped as v4.0.0 in commit 7ca99b6, merged in 527a131).
+
 # math-mcp v4 — Full MathTS Cutover (Design Spec)
 
 **Date:** 2026-06-22

@@ -85,7 +85,7 @@ bun run test:correctness
 # Unit tests (Vitest)
 bun run test:unit
 
-# Security tests (122 tests)
+# Security tests (131 tests)
 bun run test:security
 
 # Test coverage

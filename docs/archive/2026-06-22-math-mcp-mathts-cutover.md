@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: shipped as v4.0.0 in commit 7ca99b6, merged in 527a131).
+
 # math-mcp v4 — Full MathTS Cutover Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (tasks are tightly coupled through a shared build — inline execution with checkpoints fits better than subagent-per-task). Steps use checkbox (`- [ ]`) syntax.

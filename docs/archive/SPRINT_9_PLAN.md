@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: Task 19 commit 70ce99b, Task 20 commit 98cfc18, Task 22 commit 39aa091, Task 23 commit f2fc4f9; the worker stack they built was removed in v4.0.0, commit 7ca99b6).
+
 # Sprint 9: Advanced Features & Production Hardening
 ## Remaining Tasks from IMPLEMENTATION_PLAN.md
 

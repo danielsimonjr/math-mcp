@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: SKILL.md commit 79e909b, README commit c54570b, release commit 24f6149 (4.2.0)).
+
 # `math` Skill — Design
 
 ## Goal
