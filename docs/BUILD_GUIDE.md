@@ -1,7 +1,7 @@
 # Math-MCP Build Guide
 
 **Project:** math-mcp
-**Version:** 4.1.3
+**Version:** 4.3.1 (see `package.json`)
 
 This guide covers the build process for the math-mcp project: TypeScript
 compilation and distribution preparation.

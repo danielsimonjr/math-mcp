@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: the wrapper plan shipped as v2.0.0-wasm; the post-v3.1.0 tasks are tracked in IMPLEMENTATION_PLAN_VERIFICATION.md; the acceleration stack was deleted in v4.0.0, commit 7ca99b6).
+
 # Math-MCP WASM Acceleration - Implementation Plan
 
 > **Note on Strategic Pivot**: The original implementation plan (October 26, 2025) proposed a fork-based approach where we would clone mathjs to `dev/mathjs-wasm/` and modify its internals. After further analysis, we pivoted to a **wrapper pattern** approach that proved to be simpler, more maintainable, and faster to implement. This document describes the wrapper pattern strategy that was actually executed.

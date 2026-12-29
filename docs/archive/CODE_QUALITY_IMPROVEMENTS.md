@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: all listed v2.1.0 improvements shipped; recorded in CHANGELOG.md).
+
 # Code Quality Improvements - Version 2.1.0
 
 This document details all the code quality improvements implemented in version 2.1.0 of the Math MCP Server.

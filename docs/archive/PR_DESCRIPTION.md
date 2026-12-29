@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: the WebWorker infrastructure shipped in v3.0.0 and was removed with the acceleration stack in v4.0.0, commit 7ca99b6).
+
 # Pull Request: WebWorker Infrastructure for Parallel Mathematical Operations (v3.0.0 Phase 1)
 
 ## 🚀 Overview

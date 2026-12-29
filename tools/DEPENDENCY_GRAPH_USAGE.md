@@ -2,7 +2,8 @@
 
 This folder hosts a static-analysis script that maps the math-mcp source
 tree, flags layering violations, and reports per-file test coverage. It is
-the machine-checkable counterpart to `STRUCTURE-AUDIT-2026-04-29.md`.
+the machine-checkable counterpart to the archived
+`docs/archive/STRUCTURE-AUDIT-2026-04-29.md`.
 
 ## Run
 
@@ -28,23 +29,23 @@ Outputs three artifacts in `tools/`:
 
 - `src/**/*.ts` — every source file. Skips `*.d.ts`.
 - `test/**/*.ts` — used to build the test-coverage map.
-- Skipped: `dist/`, `node_modules/`, `wasm/build/`, anything under `*.cjs` (WASM bindings are JS, not part of the TS dep graph).
+- Skipped: `dist/`, `node_modules/`, anything matching `*.cjs`.
 
 ## Layer model
 
-The script knows the layer assignment from `STRUCTURE-AUDIT-2026-04-29.md` §2:
+The script's `LAYER_MAP` (in `tools/generate-dependency-graph.ts`) assigns:
 
 ```
-L1: shared/constants.ts, shared/logger.ts
-L2: errors.ts, utils.ts, degradation-policy.ts, wasm-executor.ts,
-    routing-utils.ts, mathjs-shim.ts, types.ts
-L3: validation.ts, rate-limiter.ts, expression-cache.ts, wasm-integrity.ts
-L4: wasm-wrapper.ts, workers/, gpu/
-L5: acceleration-router.ts, acceleration-router-compat.ts
-L6: acceleration-adapter.ts, handler-utils.ts
-L7: tool-handlers.ts
-L8: index.ts, index-wasm.ts, health.ts, telemetry/
+L1: shared/constants.ts, shared/logger.ts, errors.ts, math-engine.ts
+L2: utils.ts, validation.ts
+L3: expression-cache.ts, rate-limiter.ts, handler-utils.ts, telemetry/metrics.ts
+L4: health.ts
+L5: telemetry/server.ts
+L6: tool-handlers.ts
+L7: index.ts
 ```
+
+Files not listed get layer 99 (top-level orchestrator).
 
 A "layer violation" is an import from layer N pointing to something in
 layer M > N. Healthy state: zero violations.

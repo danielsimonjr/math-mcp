@@ -21,9 +21,10 @@ This document outlines the comprehensive testing strategy for **math-mcp**, an M
 
 ### Test Results Summary
 - **Integration Tests**: 12/12 passing (100%)
-- **Unit Tests (Vitest)**: 372 tests passing across 11 test files
-- **Security Tests (Vitest)**: 121 tests — 118 passing, 3 intentionally skipped, across 4 test files
-- **Correctness Tests**: mathematical results validated against expected values
+- **MCP Protocol Smoke Test**: `test/mcp-protocol-test.js` (`bun run test:mcp`)
+- **Unit Tests (Vitest)**: 417 test cases across 22 files (counted 2026-12-28)
+- **Security Tests (Vitest)**: 131 test cases across 5 files (counted 2026-12-28)
+- **Correctness Tests**: 232 cases validated against expected values
 
 ## Test Categories
 
@@ -102,7 +103,7 @@ Total: 12  Passed: 12  Failed: 0
 
 **Location**: `test/unit/`
 **Framework**: Vitest
-**Total**: 372 tests passing across 11 test files
+**Total**: 417 test cases across 22 files (counted 2026-12-28)
 
 #### Unit Test Files
 
@@ -114,8 +115,11 @@ Total: 12  Passed: 12  Failed: 0
 - `health.test.ts` — health check probes (`src/health.ts`)
 - `solver.test.ts` — `solve` tool behavior (exact roots ≤ degree 3 incl. complex, numeric real-root fallback ≥ degree 4 / transcendental)
 - `utils.test.ts` — shared utility helpers
-- `shared/` — tests for `src/shared/` (constants, `LOG_LEVEL`-driven logger)
-- `telemetry/` — tests for `src/telemetry/` (Prometheus metrics, health probes on port 9090)
+- `engine-timeout.test.ts`, `engine-timeout-real.test.ts` — the engine-call time limit
+- `evaluate-matrix.test.ts`, `evaluate-scan.test.ts`, `evaluate-server.test.ts`, `evaluate-doc-examples.test.ts` — the `evaluate` tool, its matrix literals, sandbox, and README examples
+- `check-npm-registry.test.ts`, `check-sbom-version.test.ts` — the publish-workflow helpers
+- `shared/` — tests for `src/shared/` (constants, `LOG_LEVEL`-driven logger, operation timeout)
+- `telemetry/` — tests for `src/telemetry/` (Prometheus metrics, recorder guards, metrics wiring)
 
 #### Running Unit Tests
 
@@ -127,11 +131,12 @@ npm run test:unit
 
 **Location**: `test/security/`
 **Framework**: Vitest
-**Total**: 121 tests — 118 passing, 3 intentionally skipped, across 4 test files
+**Total**: 131 test cases across 5 files (counted 2026-12-28)
 
 #### Security Test Files
 
 - `injection.test.ts` — expression injection / sandbox escape attempts
+- `evaluate-sandbox.test.ts` — `evaluate` scope/sandbox escape attempts
 - `dos.test.ts` — denial-of-service protection (oversized expressions, matrices, arrays)
 - `fuzzing.test.ts` — fuzzed/malformed input handling
 - `bounds.test.ts` — `MAX_MATRIX_SIZE` / `MAX_ARRAY_LENGTH` and related boundary conditions
@@ -179,8 +184,9 @@ npm run test:security
 math-mcp/
 ├── test/
 │   ├── integration-test.js        # Main integration test suite (12 tests)
-│   ├── correctness-tests.js       # Mathematical correctness validation
-│   ├── unit/                      # Vitest unit tests (372 tests, 11 files)
+│   ├── mcp-protocol-test.js       # MCP protocol smoke test (bun run test:mcp)
+│   ├── correctness-tests.js       # Mathematical correctness validation (232 cases)
+│   ├── unit/                      # Vitest unit tests (417 cases, 22 files)
 │   │   ├── handler-utils.test.ts
 │   │   ├── validation.test.ts
 │   │   ├── rate-limiter.test.ts
@@ -189,15 +195,22 @@ math-mcp/
 │   │   ├── health.test.ts
 │   │   ├── solver.test.ts
 │   │   ├── utils.test.ts
+│   │   ├── engine-timeout.test.ts
+│   │   ├── engine-timeout-real.test.ts
+│   │   ├── evaluate-*.test.ts     # matrix / scan / server / doc-examples
+│   │   ├── check-npm-registry.test.ts
+│   │   ├── check-sbom-version.test.ts
 │   │   ├── shared/
 │   │   └── telemetry/
-│   └── security/                  # Vitest security tests (121 tests, 4 files)
+│   └── security/                  # Vitest security tests (131 cases, 5 files)
 │       ├── injection.test.ts
+│       ├── evaluate-sandbox.test.ts
 │       ├── dos.test.ts
 │       ├── fuzzing.test.ts
 │       └── bounds.test.ts
 └── src/
     ├── index.ts                   # MCP server entry point → dist/index.js (also bin)
+    ├── register-tools.ts          # Registers the 7 tools (zod schemas)
     ├── math-engine.ts             # Builds the MathTS instance (create(all))
     ├── tool-handlers.ts           # Business logic for all 7 tools
     ├── validation.ts              # Input validation / expression sandboxing / size limits
@@ -216,8 +229,9 @@ math-mcp/
 {
   "scripts": {
     "test": "node test/integration-test.js",
+    "test:mcp": "node test/mcp-protocol-test.js",
     "test:correctness": "node test/correctness-tests.js",
-    "test:all": "npm test && npm run test:correctness",
+    "test:all": "bun run test && bun run test:correctness",
     "test:unit": "vitest",
     "test:coverage": "vitest --coverage",
     "test:security": "vitest run test/security/"
@@ -231,6 +245,9 @@ math-mcp/
 # Run main integration test suite (12 tests)
 npm test
 
+# Run the MCP protocol smoke test
+npm run test:mcp
+
 # Run correctness tests
 npm run test:correctness
 
@@ -243,69 +260,46 @@ npm run test:security
 # Run coverage
 npm run test:coverage
 
-# Run integration + correctness together
-npm run test:all
+# Run integration + correctness together (uses bun)
+bun run test:all
 ```
 
 ## Continuous Integration
 
-### CI/CD Pipeline (Proposed)
+### CI/CD Pipeline (active)
 
-```yaml
-# .github/workflows/ci.yml
-name: Math-MCP CI
+`.github/workflows/ci.yml` runs on push and pull request:
 
-on: [push, pull_request]
-
-jobs:
-  test:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        node: [18, 20, 22]
-
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node }}
-      - name: Install dependencies
-        run: npm install
-      - name: Build TypeScript
-        run: npm run build
-      - name: Run unit tests
-        run: npm run test:unit
-      - name: Run integration tests
-        run: npm test
-      - name: Run correctness tests
-        run: npm run test:correctness
-      - name: Run security tests
-        run: npm run test:security
-```
+- **Test job** — matrix of `ubuntu-latest`, `windows-latest`, `macos-latest` × Node `22.x` and `24.x`:
+  `bun install --frozen-lockfile`, `bun run build`, a Node runtime smoke test of the shipped
+  artifact, `bun run test` (integration), `bunx vitest run` (unit + security),
+  `bun run test:correctness`, `bun run test:mcp`.
+- **Lint job** — `bun run type-check`, `bun run format:check`, `bun run check:bundle-content`,
+  `bun run check:sbom`.
+- **Docs job** (non-required) — `repo-tools check . --docs=docs/architecture` and
+  `repo-tools docs check src`, against an exact repo-tools pin from `package.json`.
 
 ## Acceptance Criteria
 
 ### Critical (Must Pass) ✅
 
 - ✅ **All integration tests pass** (12/12 = 100%)
-- ✅ **All unit tests pass** (372/372)
-- ✅ **Correctness tests pass** (mathematically validated results)
-- ✅ **Security tests pass** (118/118 non-skipped)
+- ✅ **All unit tests pass** (417 counted, CI green)
+- ✅ **Correctness tests pass** (232 mathematically validated cases)
+- ✅ **Security tests pass** (131 counted, CI green)
 - ✅ **MCP server responds correctly** (all 7 tools functional)
 - ✅ **No crashes or exceptions** (robust error handling)
 
 ### High Priority (Should Pass)
 
 - ✅ **Response time reasonable** for typical operations (small matrices/arrays)
-- ⏳ **Multi-platform testing** (macOS, Linux) — see below
-- ⏳ **Multiple Node.js versions** (18, 20, 22)
+- ✅ **Multi-platform testing** — the CI matrix runs Windows, macOS and Linux
+- ✅ **Multiple Node.js versions** — the CI matrix runs Node 22.x and 24.x
 
 ### Medium Priority (Nice to Have)
 
-- ⏳ **CI/CD pipeline** (automated testing)
-- ⏳ **Code coverage** tracked via `npm run test:coverage`
+- ✅ **CI/CD pipeline** — `.github/workflows/ci.yml` runs on push and pull request
+- ✅ **Code coverage** available via `bun run test:coverage`
 - ⏳ **Load testing** (concurrent operations)
 
 ## Current Status
@@ -328,21 +322,22 @@ jobs:
    - Works with Claude Desktop and Claude CLI
 
 4. **Unit Test Suite**
-   - 372 tests passing across 11 files covering handler utils, validation, rate limiting, expression caching, errors, health, the solver, shared utilities, and telemetry
+   - 417 test cases across 22 files covering handler utils, validation, rate limiting, expression caching, errors, health, the solver, engine time limits, evaluate, shared utilities, telemetry, and the publish-workflow helpers
 
 5. **Security Test Suite**
-   - 121 tests (118 passing, 3 intentionally skipped) across injection, DoS, fuzzing, and bounds
+   - 131 test cases across 5 files: injection, evaluate sandbox, DoS, fuzzing, and bounds
+
+6. **CI/CD Pipeline**
+   - `.github/workflows/ci.yml` runs on push and pull request
+   - Test job matrix: Windows, macOS, Linux × Node 22.x and 24.x
+   - Steps: `bun install`, build, Node runtime smoke, integration, vitest unit + security, correctness, MCP protocol smoke
+   - Lint job: `type-check`, `format:check`, `check:bundle-content`, `check:sbom`
+   - Docs job (non-required): both `repo-tools` doc gates
 
 ### In Progress ⏳
 
 1. **Multi-Platform Testing**
-   - Windows: ✅ Tested and working
-   - macOS: ⏳ Needs testing
-   - Linux: ⏳ Needs testing
-
-2. **CI/CD Pipeline**
-   - GitHub Actions workflow proposed above
-   - Needs repository setup and activation
+   - Windows, macOS, Linux: ✅ covered by the CI matrix
 
 ### Planned 🔮
 
@@ -351,7 +346,7 @@ jobs:
    - Concurrency testing
 
 2. **Documentation**
-   - Coverage reporting via `npm run test:coverage`
+   - Coverage reporting tracked over time (the `bun run test:coverage` report exists locally)
 
 ## Test Reporting
 
@@ -403,9 +398,8 @@ This test verification plan ensures:
 3. **Security**: injection/DoS/fuzzing/bounds tests verify sandboxing and size limits hold under adversarial input
 4. **Reliability**: health checks and telemetry are covered by dedicated unit tests
 
-**Current Status**: Integration, unit, correctness, and security suites all in place and passing (security: 118/118 non-skipped).
+**Current Status**: Integration, MCP protocol, unit, correctness, and security suites all in place; CI runs them on three operating systems and two Node versions.
 
 **Next Steps**:
-1. Expand multi-platform testing (macOS, Linux)
-2. Implement the proposed CI/CD pipeline
-3. Add stress and concurrency tests
+1. Add stress and concurrency tests
+2. Track coverage reporting over time

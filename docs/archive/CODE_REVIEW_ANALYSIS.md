@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: final approval review of v3.1.1; the code it reviewed was superseded by the v4.0.0 cutover, commit 7ca99b6).
+
 # Code Review Analysis - Math MCP Version 3.1.1
 ## Sprints 5-8: Code Quality & Refactoring
 

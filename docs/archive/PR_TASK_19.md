@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: merged as commit 70ce99b, "implement dependency injection for worker pool (Task 19)").
+
 # Pull Request: Sprint 9 - Task 19: Dependency Injection for Worker Pool
 
 **Branch:** `claude/code-review-analysis-01VdzHhgB4j3anBVcS6Wicoc`

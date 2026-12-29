@@ -30,7 +30,7 @@ The math-mcp project uses a multi-level testing strategy:
 │  Unit Tests (test/unit/, Vitest)                             │
 │  - handler-utils, validation, rate-limiter, expression-cache │
 │  - errors, health, solver, utils, shared/, telemetry/        │
-│  Status: 372 tests passing (11 test files)                  │
+│  Status: 417 tests (22 test files)                           │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
@@ -50,8 +50,8 @@ The math-mcp project uses a multi-level testing strategy:
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
 │  Security Tests (test/security/, Vitest)                     │
-│  - Injection, DoS, fuzzing, and bounds testing                │
-│  Status: 121 tests (118 passing, 3 skipped, 4 test files)     │
+│  - Injection, evaluate-sandbox, DoS, fuzzing, bounds          │
+│  Status: 131 tests (5 test files)                            │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -440,10 +440,10 @@ npx vitest run test/security --reporter=verbose
 
 ### Current Coverage
 
-- ✅ Unit tests: 372 tests passing (11 test files)
+- ✅ Unit tests: 417 tests counted (22 test files)
 - ✅ Integration tests: 12/12 (100%)
 - ✅ Correctness tests: mathematical results validated
-- ✅ Security tests: 121 tests, 118 passing / 3 intentionally skipped (4 test files)
+- ✅ Security tests: 131 tests counted (5 test files)
 
 ### Future Coverage Goals
 

@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: phases 1–3 shipped as v2.0.0-wasm; the WASM stack was later removed in v4.0.0, commit 7ca99b6).
+
 # mathjs-wasm Project Todos
 
 **Last Updated**: 2025-11-01
